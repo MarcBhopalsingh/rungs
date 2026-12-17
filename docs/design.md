@@ -4,32 +4,35 @@ Owned by the designer. How Rungs looks, so later features stay consistent. All v
 
 ## Direction
 
-A game-show ladder: bold primaries on warm paper, chunky rounded letters, tiles with a hard 3px "lift" shadow that reads as pressable. The chain is a ladder: each word is a rung of tiles and each pair is joined by two short rails. Rails are broken stubs until both neighbours are known, then they snap together in green.
+A game-show ladder: bold colour on plain paper, chunky Rubik letters, tiles with a hard 3px "lift" shadow that reads as pressable. The chain is a ladder: each word is a rung of tiles and each pair is joined by two short rails. Rails are broken stubs until both neighbours are known, then they snap together in green.
 
-## Colour: Wada 313
+## Colour
 
-Carmine, Yellow, Diamine Green, Black. One meaning per colour:
+Three palettes, picked with the Colours select at the bottom of How to play (`src/palette.ts` sets `data-palette` on `<html>` and keeps the choice in `rungs:palette`). Pop is the default and lives on `:root`; Classic and Sherbet override it. One meaning per token:
 
-| token | hex | meaning |
-|---|---|---|
-| `--bg` | `#fffde0` | page (derived: Yellow 12% on white) |
-| `--paper` | `#ffffff` | open tiles, keys, buttons |
-| `--ink` | `#111314` | text, borders, the end words, primary action (Enter) |
-| `--muted` | `#707066` | inactive text, lost lives (derived: Black 60% on `--bg`) |
-| `--line` | `#b8b5a3` | unreachable tiles, unconnected rails, disabled (derived: Black 30% on `--bg`) |
-| `--clue` | `#fffa99` | a letter the game showed you (derived: Yellow 40% on white) |
-| `--yellow` | `#fff200` | a word the game gave you (all clues) |
-| `--green` | `#1a7444` | solved, connected |
-| `--red` | `#cc1236` | lives, cost, wrong, unsolved |
-| `--red-tint` | `#f9e3e7` | wrong-guess flash (derived: Carmine 12% on white) |
+| token | meaning | Pop (Wada 340) | Classic (Wada 313) | Sherbet (Wada 256) |
+|---|---|---|---|---|
+| `--bg` | page | `#f4f5f6` Neutral Gray 15% | `#fffde0` Yellow 12% | `#fdf3ef` Vinaceous Cinnamon 14% |
+| `--paper` | open tiles, keys, buttons | `#ffffff` | same | same |
+| `--ink` | text, borders, end words, primary action | `#111314` Black | same | same |
+| `--muted` | inactive text, lost lives | `#6c6d6e` | `#707066` | `#6f6d6c` (all Black 60% on `--bg`) |
+| `--line` | unreachable, unconnected, disabled | `#b0b1b2` | `#b8b5a3` | `#b6b0ad` (all Black 30% on `--bg`) |
+| `--clue` | a letter the game showed you | `#dadfe0` Neutral Gray 50% | `#fffa99` Yellow 40% | `#f7d7cb` Vinaceous Cinnamon 45% |
+| `--given` | a word the game gave you | `#b6bfc1` Neutral Gray | `#fff200` Yellow | `#eea78c` Vinaceous Cinnamon |
+| `--green` | solved tiles, connected rails | `#00b49b` Sea Green | `#1a7444` Diamine Green | `#009465` Dull Viridian Green |
+| `--green-text` | ✓ marks, win headline | `#067c6c` Sea Green 65% on Black | `--green` | `#037a55` Dull Viridian Green 80% on Black |
+| `--on-green` | letters on green | `--ink` | `--paper` | `--ink` |
+| `--red` | cost, wrong, unsolved, lost | `#b94829` Peach Red 75% on Black | `#cc1236` Carmine | `#af571c` Orange 70% on Black |
+| `--life` | hearts | `#f15a30` Peach Red | `--red` | `#f37420` Orange |
+| `--red-tint` | wrong-guess flash | `#fde6e0` Peach Red 15% | `#f9e3e7` Carmine 12% | `#fdeade` Orange 15% |
 
-Contrast: ink on bg 18.1:1, muted on bg 4.9:1, white on green 5.8:1, red on white 5.7:1, white on red 5.7:1, ink on clue 17.2:1, ink on yellow 15.9:1. `--line` (2.0:1) is only used for things that can't be acted on.
+Contrast. Pop: ink on bg 17.1:1, muted on bg 4.7:1, ink on green 7.1:1, green-text on paper 5.1:1 and on bg 4.7:1, red on paper 5.2:1, white on red 5.2:1, ink on given 9.9:1. Classic: as before (ink on bg 18.1:1, white on green 5.8:1, red on white 5.7:1). Sherbet: ink on bg 17.1:1, muted on bg 4.7:1, ink on green 4.8:1, green-text on paper 5.4:1, red on paper 5.0:1, ink on given 9.4:1; its orange hearts are only 2.6:1 on bg, carried by the empty-outline cue when lost. `--line` is only used for things that can't be acted on.
 
 No dark theme in the MVP.
 
 ## Type
 
-System rounded stack (`ui-rounded`, SF Pro Rounded, then system-ui). No web font. Weights 800 to 900 for tiles, keys and the title; the title is uppercase with 0.04em tracking. Tile letters are 55% of the tile size.
+Rubik (weights 600 to 900) from Google Fonts, falling back to system-ui. Weights 800 to 900 for tiles, keys and the title; the title is uppercase with 0.04em tracking. Tile letters are 55% of the tile size.
 
 ## Sizing
 
@@ -84,7 +87,7 @@ Status markers sit outside the tiles (`.tiles::before` and `::after`), so they n
 Animations hang off the `just-*` classes main.ts adds and removes on `animationend`. `pulse()` only reacts to the element's own animation, so every `just-*` class must animate the element itself (a `hold` keyframe is fine when only children move).
 
 - Right guess: tiles pop to green left to right (45ms stagger), rails snap shut with an overshoot 120ms later, the next rung hops.
-- Wrong guess: rung shakes (360ms), blanks flash red, the new clue letter pops in yellow, a heart falls off.
+- Wrong guess: rung shakes (360ms), blanks flash red, the new clue letter pops in `--given`, a heart falls off.
 - Not enough letters: small nudge. Focus switch: small hop.
 - Win: `.game.just-won` lasts 1.2s; every rung bounces and every rail pulses top to bottom (110ms stagger, done by ~1s). Show the result card after it ends.
 - Loss: `.game.just-lost` lasts 1.2s; unsolved rungs flip in and sink into place top to bottom.

@@ -1,3 +1,4 @@
+import './palette.ts'
 import * as game from './game.ts'
 import type { GameState, Outcome, Puzzle, SubmitResult } from './game.ts'
 import { NAME } from './config.ts'

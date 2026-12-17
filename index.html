@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rungs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600..900&display=swap">
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.ts"></script>
 </head>
@@ -38,6 +41,13 @@
       <li class="example-word" data-state="end"><span>P</span><span>O</span><span>T</span></li>
     </ol>
     <p class="example-caption">SUNFLOWER and FLOWERPOT</p>
+    <label class="palette-picker">Colours
+      <select class="palette">
+        <option value="pop">Pop</option>
+        <option value="classic">Classic</option>
+        <option value="sherbet">Sherbet</option>
+      </select>
+    </label>
   </dialog>
   <dialog class="panel stats-panel" closedby="any" aria-labelledby="stats-title">
     <form method="dialog"><button class="close" aria-label="Close" autofocus>×</button></form>

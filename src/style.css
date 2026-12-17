@@ -1,22 +1,34 @@
 /*
-  Wada 313: Carmine #cc1236, Yellow #fff200, Diamine Green #1a7444, Black #111314.
+  Pop (default), Wada 340: Peach Red #f15a30, Sea Green #00b49b, Neutral Gray #b6bfc1, Black #111314.
+  Derived: --bg is Neutral Gray 15% on white, --clue is Neutral Gray 50% on white,
+  --red is Peach Red 75% on Black, --green-text is Sea Green 65% on Black,
+  --red-tint is Peach Red 15% on white, --muted is Black 60% on --bg, --line is Black 30% on --bg.
+
+  Classic, Wada 313: Carmine #cc1236, Yellow #fff200, Diamine Green #1a7444, Black #111314.
   Derived: --bg is Yellow 12% on white, --clue is Yellow 40% on white,
-  --red-tint is Carmine 12% on white, --muted is Black 60% on --bg,
-  --line is Black 30% on --bg.
+  --red-tint is Carmine 12% on white, --muted is Black 60% on --bg, --line is Black 30% on --bg.
+
+  Sherbet, Wada 256: Vinaceous Cinnamon #eea78c, Orange #f37420, Dull Viridian Green #009465, Black #111314.
+  Derived: --bg is Vinaceous Cinnamon 14% on white, --clue is Vinaceous Cinnamon 45% on white,
+  --red is Orange 70% on Black, --green-text is Dull Viridian Green 80% on Black,
+  --red-tint is Orange 15% on white, --muted is Black 60% on --bg, --line is Black 30% on --bg.
 */
 :root {
-  --bg: #fffde0;
+  --bg: #f4f5f6;
   --paper: #ffffff;
   --ink: #111314;
-  --muted: #707066;
-  --line: #b8b5a3;
-  --clue: #fffa99;
-  --red-tint: #f9e3e7;
-  --yellow: #fff200;
-  --green: #1a7444;
-  --red: #cc1236;
+  --muted: #6c6d6e;
+  --line: #b0b1b2;
+  --clue: #dadfe0;
+  --given: #b6bfc1;
+  --green: #00b49b;
+  --green-text: #067c6c;
+  --on-green: var(--ink);
+  --red: #b94829;
+  --life: #f15a30;
+  --red-tint: #fde6e0;
 
-  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
   --rail: 14px;
   --tile: min(44px, calc(10vw - 2px), calc((100dvh - 430px) / 7));
   --gap: max(3px, calc(var(--tile) / 9));
@@ -28,6 +40,33 @@
   --unforged: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 58'%3E%3Cpath d='M60 0h4v4h-4zM78 0h4v4h-4zM60 10h4v4h-4zM78 10h4v4h-4z' fill='%23b8b5a3'/%3E%3Cg fill='none' stroke='%23b8b5a3' stroke-width='2' stroke-dasharray='6 4'%3E%3Crect x='1' y='15' width='42' height='42' rx='6'/%3E%3Crect x='50' y='15' width='42' height='42' rx='6'/%3E%3Crect x='99' y='15' width='42' height='42' rx='6'/%3E%3C/g%3E%3C/svg%3E");
   --bars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Crect x='1' y='9' width='4.5' height='8' rx='1.5'/%3E%3Crect x='6.75' y='1' width='4.5' height='16' rx='1.5'/%3E%3Crect x='12.5' y='5' width='4.5' height='12' rx='1.5'/%3E%3C/svg%3E");
   --heart-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 19.6s-6.7-4.1-8.6-8.2C2.2 8.6 3.8 5.7 6.6 5.7c1.9 0 3.2 1.1 5.4 3.6 2.2-2.5 3.5-3.6 5.4-3.6 2.8 0 4.4 2.9 3.2 5.7-1.9 4.1-8.6 8.2-8.6 8.2z' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+:root[data-palette="classic"] {
+  --bg: #fffde0;
+  --muted: #707066;
+  --line: #b8b5a3;
+  --clue: #fffa99;
+  --given: #fff200;
+  --green: #1a7444;
+  --green-text: var(--green);
+  --on-green: var(--paper);
+  --red: #cc1236;
+  --life: var(--red);
+  --red-tint: #f9e3e7;
+}
+
+:root[data-palette="sherbet"] {
+  --bg: #fdf3ef;
+  --muted: #6f6d6c;
+  --line: #b6b0ad;
+  --clue: #f7d7cb;
+  --given: #eea78c;
+  --green: #009465;
+  --green-text: #037a55;
+  --red: #af571c;
+  --life: #f37420;
+  --red-tint: #fdeade;
 }
 
 * {
@@ -160,7 +199,7 @@ button:enabled:active {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--red);
+  background: var(--life);
   mask: var(--heart) center / contain no-repeat;
 }
 
@@ -336,16 +375,16 @@ button:enabled:active {
 .rung[data-state="solved"] .tile {
   border-color: var(--green);
   background: var(--green);
-  color: var(--paper);
+  color: var(--on-green);
 }
 
 .rung[data-state="solved"] .tiles::after {
   content: "\2713";
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .rung[data-state="given"] .tile {
-  background: var(--yellow);
+  background: var(--given);
 }
 
 .rung[data-state="given"] .tiles::after {
@@ -449,7 +488,7 @@ button:enabled:active {
 
 .game[data-outcome="won"] .message,
 .result[data-outcome="won"] .result-headline {
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .game[data-outcome="lost"] .message,
@@ -564,7 +603,7 @@ button:enabled:active {
 }
 
 .panel::backdrop {
-  background: rgb(255 253 224 / 85%);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
 }
 
 .close {
@@ -649,7 +688,7 @@ button:enabled:active {
 .example-word[data-state="solved"] span {
   border-color: var(--green);
   background: var(--green);
-  color: var(--paper);
+  color: var(--on-green);
 }
 
 .example-word[data-state="solved"]::after {
@@ -658,7 +697,7 @@ button:enabled:active {
   left: calc(100% + 6px);
   top: 50%;
   translate: 0 -50%;
-  color: var(--green);
+  color: var(--green-text);
   font-size: 16px;
   font-weight: 900;
 }
@@ -680,6 +719,26 @@ button:enabled:active {
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.02em;
+}
+
+.palette-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.palette {
+  height: 36px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 /* Stats overlay */
@@ -749,7 +808,7 @@ button:enabled:active {
   margin: calc(-1 * (var(--row) + var(--stack))) 0 0;
   border-radius: 999px;
   background: var(--green);
-  color: var(--paper);
+  color: var(--on-green);
   font-size: 18px;
   font-weight: 900;
 }
@@ -764,6 +823,7 @@ button:enabled:active {
 
 .toast[data-failed] {
   background: var(--red);
+  color: var(--paper);
 }
 
 .toast[data-failed]::before {
@@ -858,11 +918,13 @@ button:enabled:active {
 
 .bar[data-today] .bar-count {
   background: var(--green);
+  color: var(--on-green);
   box-shadow: 0 2px 0 var(--ink);
 }
 
 .bar[data-today][data-bucket="lost"] .bar-count {
   background: var(--red);
+  color: var(--paper);
 }
 
 /* Moments */
@@ -995,8 +1057,8 @@ button:enabled:active {
 }
 
 @keyframes pop-clue {
-  0% { transform: scale(0.3); background: var(--yellow); }
-  60% { transform: scale(1.18); background: var(--yellow); }
+  0% { transform: scale(0.3); background: var(--given); }
+  60% { transform: scale(1.18); background: var(--given); }
 }
 
 @keyframes pop-in {
