@@ -48,11 +48,6 @@ export function focusRung(state, index) {
   return { ...state, focus: index, typed: '' }
 }
 
-export function switchFocus(state) {
-  const other = activeRungs(state).find(index => index !== state.focus)
-  return other === undefined ? state : focusRung(state, other)
-}
-
 export function type(state, letter) {
   if (state.typed.length >= blanks(state)) return state
   return { ...state, typed: state.typed + letter.toUpperCase() }

@@ -1,9 +1,9 @@
 import * as game from './game.js'
 import { NAME } from './config.js'
 import { localDate, puzzleNumber } from './dates.js'
-import { loadGame, saveGame, loadStats, saveStats, pruneGames } from './storage.js'
+import { loadGame, saveGame, loadStats, saveStats, pruneGames, hasSeenHelp, markHelpSeen } from './storage.js'
 import { recordWin, recordLoss } from './stats.js'
-import { showResult } from './result.js'
+import { showResult, showStats } from './result.js'
 
 const SKELETON_WORDS = Array(7).fill('-----')
 const KEY_ROWS = [[...'QWERTYUIOP'], [...'ASDFGHJKL'], ['Enter', ...'ZXCVBNM', 'Backspace']]
@@ -12,6 +12,14 @@ const MESSAGES = {
   repeat: 'Already tried',
   won: 'You won',
   lost: 'Out of lives',
+}
+const STATE_LABELS = {
+  hidden: 'hidden',
+  active: 'active',
+  focused: 'focused',
+  solved: 'solved',
+  given: 'given by hints',
+  unsolved: 'unsolved',
 }
 const NOTICES = {
   missing: "Today's chain is still being forged, check back soon",
@@ -28,6 +36,8 @@ const nameLabel = document.querySelector('.name')
 const numberLabel = document.querySelector('.number')
 const noticeText = document.querySelector('.notice-text')
 const retryButton = document.querySelector('.retry')
+const header = document.querySelector('.header')
+const helpPanel = document.querySelector('.help')
 const lifeMarkers = Array.from({ length: game.LIVES }, () => element('span', 'life', livesBar))
 
 let date
@@ -62,6 +72,7 @@ function buildChain(words) {
   links.forEach(link => link && link.setAttribute('aria-hidden', 'true'))
   tileRows = words.map((word, i) => {
     const tiles = element('span', 'tiles', rungs[i])
+    tiles.setAttribute('aria-hidden', 'true')
     return [...word].map(() => element('span', 'tile', tiles))
   })
 }
@@ -115,6 +126,15 @@ function rungState(i) {
   return i === state.focus ? 'focused' : 'active'
 }
 
+function rungLabel(i, rungState) {
+  const lettersIn = tileState => game.tiles(state, i).filter(tile => tile.state === tileState).map(tile => tile.letter).join('')
+  const typed = lettersIn('typed')
+  const content = state.rungs[i].status === 'hidden'
+    ? [`${state.words[i].length} letters`, `starts with ${lettersIn('revealed')}`, typed && `typed ${typed}`]
+    : [state.words[i]]
+  return [`Rung ${i + 1} of ${state.words.length}`, ...content, STATE_LABELS[rungState]].filter(Boolean).join(', ')
+}
+
 function isConnected(snapshot, i) {
   const isKnown = j => ['end', 'solved', 'given'].includes(snapshot.rungs[j].status)
   return isKnown(i - 1) && isKnown(i)
@@ -124,6 +144,7 @@ function render() {
   const active = game.activeRungs(state)
   rungs.forEach((rung, i) => {
     rung.dataset.state = rungState(i)
+    rung.setAttribute('aria-label', rungLabel(i, rung.dataset.state))
     if (active.includes(i)) rung.tabIndex = 0
     else rung.removeAttribute('tabindex')
     if (links[i]) links[i].dataset.connected = isConnected(state, i)
@@ -185,20 +206,21 @@ function press(key) {
     return update(next, result)
   }
   if (key === 'Backspace') return update(game.backspace(state))
-  if (key === 'Tab') return update(game.switchFocus(state))
   if (/^[a-z]$/i.test(key)) update(game.type(state, key))
-}
-
-function isSwitchingRungs(event) {
-  return event.key === 'Tab' && !event.shiftKey && rungs.includes(document.activeElement) && game.activeRungs(state).length === 2
 }
 
 function handleKeydown(event) {
   if (event.ctrlKey || event.metaKey || event.altKey) return
+  if (document.querySelector('dialog[open]')) return
   if (event.key === 'Enter' && event.target.closest?.('button')) return
-  if (!isSwitchingRungs(event) && !/^([a-z]|Enter|Backspace)$/i.test(event.key)) return
+  if (!/^([a-z]|Enter|Backspace)$/i.test(event.key)) return
   event.preventDefault()
   press(event.key)
+}
+
+function openStats() {
+  if (state && game.outcome(state) !== 'playing') return showResult(state, date)
+  showStats(date)
 }
 
 async function fetchPuzzle(date) {
@@ -215,9 +237,11 @@ async function fetchPuzzle(date) {
 async function load() {
   date = localDate(new Date())
   board.dataset.puzzle = 'loading'
+  chain.ariaBusy = 'true'
   showSkeleton()
   const { status, puzzle } = await fetchPuzzle(date)
   board.dataset.puzzle = status
+  chain.ariaBusy = 'false'
   noticeText.textContent = NOTICES[status] ?? ''
   if (puzzle) play(puzzle)
 }
@@ -227,5 +251,12 @@ nameLabel.textContent = NAME
 buildKeyboard()
 document.addEventListener('keydown', handleKeydown)
 retryButton.addEventListener('click', load)
+header.addEventListener('mousedown', event => event.preventDefault())
+header.querySelector('.help-button').addEventListener('click', () => helpPanel.showModal())
+header.querySelector('.stats-button').addEventListener('click', openStats)
+if (!hasSeenHelp()) {
+  markHelpSeen()
+  helpPanel.showModal()
+}
 pruneGames(localDate(new Date()))
 load()

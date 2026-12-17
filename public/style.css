@@ -67,9 +67,25 @@ button {
 }
 
 .header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   width: 100%;
   text-align: center;
   border-bottom: 2px solid var(--ink);
+}
+
+.header-button {
+  width: 36px;
+  height: 36px;
+}
+
+.help-button {
+  justify-self: start;
+}
+
+.stats-button {
+  justify-self: end;
 }
 
 .title {

@@ -3,6 +3,7 @@ import { addDays } from './dates.js'
 
 const GAME_PREFIX = 'rungs:game:'
 const STATS_KEY = 'rungs:stats'
+const SEEN_HELP_KEY = 'rungs:seenHelp'
 const KEPT_DAYS = 7
 
 export function loadGame(date) {
@@ -26,4 +27,12 @@ export function pruneGames(today) {
   Object.keys(localStorage)
     .filter(key => key.startsWith(GAME_PREFIX) && key.slice(GAME_PREFIX.length) < oldest)
     .forEach(key => localStorage.removeItem(key))
+}
+
+export function hasSeenHelp() {
+  return localStorage.getItem(SEEN_HELP_KEY) !== null
+}
+
+export function markHelpSeen() {
+  localStorage.setItem(SEEN_HELP_KEY, 'true')
 }

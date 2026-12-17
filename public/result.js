@@ -1,6 +1,6 @@
 import { LIVES, lives, outcome } from './game.js'
 import { NAME } from './config.js'
-import { SQUARES, marks, shareText } from './share.js'
+import { SQUARES, marks, marksLabel, shareText } from './share.js'
 import { loadStats } from './storage.js'
 import { streakOn, winPercent } from './stats.js'
 import { formatCountdown, msUntilNextPuzzle, puzzleNumber } from './dates.js'
@@ -16,6 +16,7 @@ const shareButton = dialog.querySelector('.share')
 const statsBlock = dialog.querySelector('.stats')
 const nextButton = dialog.querySelector('.next')
 const toast = dialog.querySelector('.toast')
+const statsPanel = document.querySelector('.stats-panel')
 
 let text
 let countdown
@@ -61,6 +62,7 @@ export function showResult(state, date) {
   headline.textContent = title
   detail.textContent = subtitle
   dialog.dataset.outcome = outcome(state)
+  squares.setAttribute('aria-label', marksLabel(marks(state)))
   squares.innerHTML = marks(state).map(mark => `<span class="square" data-mark="${mark}">${SQUARES[mark]}</span>`).join('')
   renderStats(statsBlock, loadStats(), date)
   const bucket = outcome(state) === 'lost' ? 'lost' : LIVES - lives(state)
@@ -69,15 +71,31 @@ export function showResult(state, date) {
   tick(date)
   clearInterval(countdown)
   countdown = setInterval(() => tick(date), TICK_MS)
-  dialog.showModal()
+  if (!dialog.open) dialog.showModal()
 }
 
-async function copy() {
-  await navigator.clipboard.writeText(text)
-  toast.textContent = 'Copied'
+export function showStats(date) {
+  const stats = loadStats()
+  renderStats(statsPanel.querySelector('.stats'), stats, date)
+  statsPanel.querySelector('.stats-empty').hidden = stats.played > 0
+  statsPanel.showModal()
+}
+
+function flash(message, failed) {
+  toast.textContent = message
+  toast.toggleAttribute('data-failed', failed)
   toast.hidden = false
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => (toast.hidden = true), TOAST_MS)
+}
+
+async function copy() {
+  try {
+    await navigator.clipboard.writeText(text)
+    flash('Copied', false)
+  } catch {
+    flash("Couldn't copy", true)
+  }
 }
 
 function share() {

@@ -2,6 +2,7 @@ import { LIVES, lives, outcome } from './game.js'
 import { NAME, SITE_URL } from './config.js'
 
 export const SQUARES = { perfect: '🟩', solved: '🟨', missed: '🟥' }
+const MARK_NAMES = { perfect: 'solved cleanly', solved: 'solved after mistakes', missed: 'missed' }
 
 export function marks(state) {
   return state.rungs
@@ -10,6 +11,14 @@ export function marks(state) {
       if (rung.status !== 'solved') return 'missed'
       return rung.revealed === 1 ? 'perfect' : 'solved'
     })
+}
+
+export function marksLabel(marks) {
+  return Object.entries(MARK_NAMES)
+    .map(([mark, name]) => [marks.filter(each => each === mark).length, name])
+    .filter(([count]) => count)
+    .map(([count, name]) => `${count} ${name}`)
+    .join(', ')
 }
 
 function hearts(state) {

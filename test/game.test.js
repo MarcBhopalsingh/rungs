@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  newGame, activeRungs, focusRung, switchFocus, type, backspace, submit, reveal, tiles, lives, outcome,
+  newGame, activeRungs, focusRung, type, backspace, submit, reveal, tiles, lives, outcome,
 } from '../public/game.js'
 
 const puzzle = {
@@ -36,7 +36,6 @@ test('only active rungs take focus', () => {
   const state = newGame(puzzle)
   assert.equal(focusRung(state, 3).focus, 1)
   assert.equal(focusRung(state, 5).focus, 5)
-  assert.equal(switchFocus(state).focus, 5)
 })
 
 test('typing stops at the word length and backspace never removes a revealed letter', () => {
@@ -102,7 +101,7 @@ test('solving every hidden word with lives left wins', () => {
 
 test('running out of lives loses at once and reveals every word as unsolved', () => {
   const fourLivesLost = reveal(reveal(reveal(reveal(newGame(puzzle)))))
-  const lost = reveal(switchFocus(fourLivesLost))
+  const lost = reveal(focusRung(fourLivesLost, 5))
   assert.equal(outcome(lost), 'lost')
   assert.equal(lives(lost), 0)
   assert.deepEqual(activeRungs(lost), [])

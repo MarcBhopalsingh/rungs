@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { newGame, type, submit, reveal, focusRung } from '../public/game.js'
-import { shareText } from '../public/share.js'
+import { shareText, marksLabel } from '../public/share.js'
 
 const puzzle = { words: ['SUN', 'FLOWER', 'POT', 'HOLE', 'PUNCH', 'LINE', 'DANCE'] }
 
@@ -31,4 +31,9 @@ test('shares a loss with a broken heart and red for every word not solved', () =
   const lineGiven = reveal(reveal(reveal(focusRung(twoSolved, 5))))
   const lost = reveal(lineGiven)
   assert.equal(shareText(lost, 12), 'Rungs #12 💔\n🟩🟨🟥🟥🟥\nhttps://rungs.example')
+})
+
+test('describes the squares by count in the order perfect, costly, missed and skips empty groups', () => {
+  assert.equal(marksLabel(['missed', 'perfect', 'missed', 'solved', 'missed']), '1 solved cleanly, 1 solved after mistakes, 3 missed')
+  assert.equal(marksLabel(['perfect', 'perfect', 'perfect', 'perfect', 'perfect']), '5 solved cleanly')
 })
