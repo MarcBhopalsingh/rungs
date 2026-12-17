@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { LAUNCH_DATE } from '../src/config.ts'
-import { addDays, localDate, puzzleNumber, msUntilNextPuzzle, formatCountdown } from '../src/dates.ts'
+import { LAUNCH_DATE } from './config.ts'
+import { addDays, localDate, puzzleNumber, msUntilNextPuzzle, formatCountdown } from './dates.ts'
 
 test('uses the local calendar date', () => {
   assert.equal(localDate(new Date(2027, 0, 2, 23, 59)), '2027-01-02')

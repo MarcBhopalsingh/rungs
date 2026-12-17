@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   newGame, activeRungs, focusRung, type, backspace, submit, reveal, tiles, lives, outcome,
-} from '../src/game.ts'
-import type { GameState, WordRung } from '../src/game.ts'
+} from './game.ts'
+import type { GameState, WordRung } from './game.ts'
 
 const puzzle = {
   words: ['SUN', 'FLOWER', 'POT', 'HOLE', 'PUNCH', 'LINE', 'DANCE'],

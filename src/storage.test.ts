@@ -1,8 +1,8 @@
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { newGame, type, submit, reveal, outcome } from '../src/game.ts'
-import { loadGame, saveGame, loadStats, saveStats, pruneGames } from '../src/storage.ts'
-import { EMPTY_STATS, recordWin } from '../src/stats.ts'
+import { newGame, type, submit, reveal, outcome } from './game.ts'
+import { loadGame, saveGame, loadStats, saveStats, pruneGames } from './storage.ts'
+import { EMPTY_STATS, recordWin } from './stats.ts'
 
 function fakeLocalStorage() {
   const store: Record<string, string> = {}

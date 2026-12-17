@@ -19,7 +19,7 @@ Then open http://localhost:5173. `npm run build` type-checks and writes the site
 npm test
 ```
 
-Runs the game-rule tests in `test/` with Node's built-in test runner. Node runs the `.ts` files directly (Node 22.18+).
+Runs the `*.test.ts` files that sit beside the code they test, with Node's built-in test runner. Node runs the `.ts` files directly (Node 22.18+).
 
 ## Puzzles
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
-import { puzzleErrors, missingDates, reuseWarnings } from '../scripts/validate-puzzles.ts'
+import { puzzleErrors, missingDates, reuseWarnings } from './validate-puzzles.ts'
 import type { Puzzle } from '../src/game.ts'
 
 const valid = {

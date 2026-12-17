@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { newGame, type, submit, reveal, focusRung } from '../src/game.ts'
-import type { GameState, WordRung } from '../src/game.ts'
-import { shareText, marksLabel } from '../src/share.ts'
-import { SITE_URL } from '../src/config.ts'
+import { newGame, type, submit, reveal, focusRung } from './game.ts'
+import type { GameState, WordRung } from './game.ts'
+import { shareText, marksLabel } from './share.ts'
+import { SITE_URL } from './config.ts'
 
 const puzzle = { words: ['SUN', 'FLOWER', 'POT', 'HOLE', 'PUNCH', 'LINE', 'DANCE'] }
 
