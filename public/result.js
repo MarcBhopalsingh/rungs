@@ -22,7 +22,7 @@ let text
 let countdown
 let toastTimer
 
-export function renderStats(container, stats, date) {
+function renderStats(container, stats, date) {
   const numbers = [
     ['Played', stats.played],
     ['Win %', winPercent(stats)],
@@ -63,7 +63,7 @@ export function showResult(state, date) {
   detail.textContent = subtitle
   dialog.dataset.outcome = outcome(state)
   squares.setAttribute('aria-label', marksLabel(marks(state)))
-  squares.innerHTML = marks(state).map(mark => `<span class="square" data-mark="${mark}">${SQUARES[mark]}</span>`).join('')
+  squares.innerHTML = marks(state).map((mark, i) => `<span class="square" data-mark="${mark}" style="--i: ${i}">${SQUARES[mark]}</span>`).join('')
   renderStats(statsBlock, loadStats(), date)
   const bucket = outcome(state) === 'lost' ? 'lost' : LIVES - lives(state)
   statsBlock.querySelector(`[data-bucket="${bucket}"]`).dataset.today = ''

@@ -13,14 +13,7 @@ const MESSAGES = {
   won: 'You won',
   lost: 'Out of lives',
 }
-const STATE_LABELS = {
-  hidden: 'hidden',
-  active: 'active',
-  focused: 'focused',
-  solved: 'solved',
-  given: 'given by hints',
-  unsolved: 'unsolved',
-}
+const STATE_LABELS = { end: '', given: 'given by hints' }
 const NOTICES = {
   missing: "Today's chain is still being forged, check back soon",
   error: "Couldn't load today's puzzle",
@@ -46,9 +39,10 @@ let rungs
 let links
 let tileRows
 
-function element(tag, className, parent) {
+function element(tag, className, parent, index) {
   const el = document.createElement(tag)
   el.className = className
+  if (index !== undefined) el.style.setProperty('--i', index)
   parent.append(el)
   return el
 }
@@ -67,13 +61,13 @@ function pulse(el, className, onEnd) {
 
 function buildChain(words) {
   chain.replaceChildren()
-  rungs = words.map(() => element('li', 'rung', chain))
+  rungs = words.map((_, i) => element('li', 'rung', chain, i))
   links = rungs.map((rung, i) => i > 0 && element('span', 'link', rung))
   links.forEach(link => link && link.setAttribute('aria-hidden', 'true'))
   tileRows = words.map((word, i) => {
     const tiles = element('span', 'tiles', rungs[i])
     tiles.setAttribute('aria-hidden', 'true')
-    return [...word].map(() => element('span', 'tile', tiles))
+    return [...word].map((_, j) => element('span', 'tile', tiles, j))
   })
 }
 
@@ -88,10 +82,7 @@ function play(puzzle) {
   state = loadGame(date) ?? game.newGame(puzzle)
   numberLabel.textContent = `#${puzzleNumber(date)}`
   buildChain(state.words)
-  rungs.forEach((rung, i) => {
-    rung.addEventListener('focus', () => update(game.focusRung(state, i)))
-    rung.addEventListener('click', () => update(game.focusRung(state, i)))
-  })
+  rungs.forEach((rung, i) => ['focus', 'click'].forEach(type => rung.addEventListener(type, () => update(game.focusRung(state, i)))))
   render()
   const outcome = game.outcome(state)
   if (outcome === 'playing') return
@@ -110,8 +101,6 @@ function buildKeyboard() {
       if (key === 'Backspace') button.setAttribute('aria-label', 'Backspace')
     })
   })
-  keyboard.addEventListener('mousedown', event => event.preventDefault())
-  revealButton.addEventListener('mousedown', event => event.preventDefault())
   keyboard.addEventListener('click', event => {
     const key = event.target.closest('.key')?.dataset.key
     if (key) press(key)
@@ -132,7 +121,7 @@ function rungLabel(i, rungState) {
   const content = state.rungs[i].status === 'hidden'
     ? [`${state.words[i].length} letters`, `starts with ${lettersIn('revealed')}`, typed && `typed ${typed}`]
     : [state.words[i]]
-  return [`Rung ${i + 1} of ${state.words.length}`, ...content, STATE_LABELS[rungState]].filter(Boolean).join(', ')
+  return [`Rung ${i + 1} of ${state.words.length}`, ...content, STATE_LABELS[rungState] ?? rungState].filter(Boolean).join(', ')
 }
 
 function isConnected(snapshot, i) {
@@ -251,7 +240,7 @@ nameLabel.textContent = NAME
 buildKeyboard()
 document.addEventListener('keydown', handleKeydown)
 retryButton.addEventListener('click', load)
-header.addEventListener('mousedown', event => event.preventDefault())
+for (const el of [keyboard, revealButton, header]) el.addEventListener('mousedown', event => event.preventDefault())
 header.querySelector('.help-button').addEventListener('click', () => helpPanel.showModal())
 header.querySelector('.stats-button').addEventListener('click', openStats)
 if (!hasSeenHelp()) {
