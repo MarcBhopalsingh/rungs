@@ -50,14 +50,6 @@ function summary(state) {
   return ['Chain complete', `${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'}`]
 }
 
-function square(mark) {
-  const el = document.createElement('span')
-  el.className = 'square'
-  el.dataset.mark = mark
-  el.textContent = SQUARES[mark]
-  return el
-}
-
 function tick(date) {
   const left = msUntilNextPuzzle(date, new Date())
   nextButton.disabled = left > 0
@@ -69,7 +61,7 @@ export function showResult(state, date) {
   headline.textContent = title
   detail.textContent = subtitle
   dialog.dataset.outcome = outcome(state)
-  squares.replaceChildren(...marks(state).map(square))
+  squares.innerHTML = marks(state).map(mark => `<span class="square" data-mark="${mark}">${SQUARES[mark]}</span>`).join('')
   renderStats(statsBlock, loadStats(), date)
   const bucket = outcome(state) === 'lost' ? 'lost' : LIVES - lives(state)
   statsBlock.querySelector(`[data-bucket="${bucket}"]`).dataset.today = ''
@@ -80,16 +72,12 @@ export function showResult(state, date) {
   dialog.showModal()
 }
 
-function showToast(message) {
-  toast.textContent = message
+async function copy() {
+  await navigator.clipboard.writeText(text)
+  toast.textContent = 'Copied'
   toast.hidden = false
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => (toast.hidden = true), TOAST_MS)
-}
-
-async function copy() {
-  await navigator.clipboard.writeText(text)
-  showToast('Copied')
 }
 
 function share() {

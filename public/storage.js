@@ -5,28 +5,20 @@ const GAME_PREFIX = 'rungs:game:'
 const STATS_KEY = 'rungs:stats'
 const KEPT_DAYS = 7
 
-function read(key) {
-  return JSON.parse(localStorage.getItem(key))
-}
-
-function write(key, value) {
-  localStorage.setItem(key, JSON.stringify(value))
-}
-
 export function loadGame(date) {
-  return read(GAME_PREFIX + date)
+  return JSON.parse(localStorage.getItem(GAME_PREFIX + date))
 }
 
 export function saveGame(date, state) {
-  write(GAME_PREFIX + date, state)
+  localStorage.setItem(GAME_PREFIX + date, JSON.stringify(state))
 }
 
 export function loadStats() {
-  return read(STATS_KEY) ?? EMPTY_STATS
+  return JSON.parse(localStorage.getItem(STATS_KEY)) ?? EMPTY_STATS
 }
 
 export function saveStats(stats) {
-  write(STATS_KEY, stats)
+  localStorage.setItem(STATS_KEY, JSON.stringify(stats))
 }
 
 export function pruneGames(today) {

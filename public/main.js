@@ -28,13 +28,13 @@ const nameLabel = document.querySelector('.name')
 const numberLabel = document.querySelector('.number')
 const noticeText = document.querySelector('.notice-text')
 const retryButton = document.querySelector('.retry')
+const lifeMarkers = Array.from({ length: game.LIVES }, () => element('span', 'life', livesBar))
 
 let date
 let state
 let rungs
 let links
 let tileRows
-let lifeMarkers
 
 function element(tag, className, parent) {
   const el = document.createElement(tag)
@@ -224,7 +224,6 @@ async function load() {
 
 document.title = NAME
 nameLabel.textContent = NAME
-lifeMarkers = Array.from({ length: game.LIVES }, () => element('span', 'life', livesBar))
 buildKeyboard()
 document.addEventListener('keydown', handleKeydown)
 retryButton.addEventListener('click', load)
