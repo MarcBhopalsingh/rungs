@@ -1,0 +1,6 @@
+{
+  "date": "2026-12-17",
+  "words": ["CANDY", "CANE", "SUGAR", "COAT", "TAIL", "GATE", "WAY"],
+  "links": ["candy cane", "cane sugar", "sugarcoat", "coattail", "tailgate", "gateway"],
+  "accept": { "1": ["CORN"] }
+}

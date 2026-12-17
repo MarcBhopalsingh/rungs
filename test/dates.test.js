@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { localDate, puzzleNumber, msUntilNextPuzzle, formatCountdown } from '../public/dates.js'
+import { LAUNCH_DATE } from '../public/config.js'
+import { addDays, localDate, puzzleNumber, msUntilNextPuzzle, formatCountdown } from '../public/dates.js'
 
 test('uses the local calendar date', () => {
   assert.equal(localDate(new Date(2027, 0, 2, 23, 59)), '2027-01-02')
@@ -8,8 +9,8 @@ test('uses the local calendar date', () => {
 })
 
 test('numbers puzzles from launch day as #1', () => {
-  assert.equal(puzzleNumber('2027-01-01'), 1)
-  assert.equal(puzzleNumber('2027-03-01'), 60)
+  assert.equal(puzzleNumber(LAUNCH_DATE), 1)
+  assert.equal(puzzleNumber(addDays(LAUNCH_DATE, 59)), 60)
 })
 
 test('counts down to local midnight after the puzzle date', () => {
