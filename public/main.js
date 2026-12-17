@@ -1,12 +1,18 @@
 import * as game from './game.js'
+import { NAME } from './config.js'
+import { localDate, puzzleNumber } from './dates.js'
 
-const PUZZLE_URL = 'puzzles/2027-01-01.json'
+const SKELETON_WORDS = Array(7).fill('-----')
 const KEY_ROWS = [[...'QWERTYUIOP'], [...'ASDFGHJKL'], ['Enter', ...'ZXCVBNM', 'Backspace']]
 const MESSAGES = {
   incomplete: 'Not enough letters',
   repeat: 'Already tried',
   won: 'You won',
   lost: 'Out of lives',
+}
+const NOTICES = {
+  missing: "Today's chain is still being forged, check back soon",
+  error: "Couldn't load today's puzzle",
 }
 
 const board = document.querySelector('.game')
@@ -15,6 +21,10 @@ const livesBar = document.querySelector('.lives')
 const message = document.querySelector('.message')
 const revealButton = document.querySelector('.reveal')
 const keyboard = document.querySelector('.keyboard')
+const nameLabel = document.querySelector('.name')
+const numberLabel = document.querySelector('.number')
+const noticeText = document.querySelector('.notice-text')
+const retryButton = document.querySelector('.retry')
 
 let state
 let rungs
@@ -40,20 +50,33 @@ function pulse(el, className) {
   })
 }
 
-function buildBoard() {
-  rungs = state.words.map(() => element('li', 'rung', chain))
+function buildChain(words) {
+  chain.replaceChildren()
+  rungs = words.map(() => element('li', 'rung', chain))
   links = rungs.map((rung, i) => i > 0 && element('span', 'link', rung))
   links.forEach(link => link && link.setAttribute('aria-hidden', 'true'))
-  tileRows = state.words.map((word, i) => {
+  tileRows = words.map((word, i) => {
     const tiles = element('span', 'tiles', rungs[i])
     return [...word].map(() => element('span', 'tile', tiles))
   })
-  lifeMarkers = Array.from({ length: game.LIVES }, () => element('span', 'life', livesBar))
+}
 
+function showSkeleton() {
+  buildChain(SKELETON_WORDS)
+  rungs.forEach(rung => (rung.dataset.state = 'hidden'))
+  links.forEach(link => link && (link.dataset.connected = false))
+  tileRows.flat().forEach(tile => (tile.dataset.state = 'empty'))
+}
+
+function play(puzzle, date) {
+  state = game.newGame(puzzle)
+  numberLabel.textContent = `#${puzzleNumber(date)}`
+  buildChain(state.words)
   rungs.forEach((rung, i) => {
     rung.addEventListener('focus', () => update(game.focusRung(state, i)))
     rung.addEventListener('click', () => update(game.focusRung(state, i)))
   })
+  render()
 }
 
 function buildKeyboard() {
@@ -139,6 +162,7 @@ function update(next, result) {
 }
 
 function press(key) {
+  if (!state) return
   if (key === 'Enter') {
     const { state: next, result } = game.submit(state)
     return update(next, result)
@@ -154,19 +178,37 @@ function isSwitchingRungs(event) {
 
 function handleKeydown(event) {
   if (event.ctrlKey || event.metaKey || event.altKey) return
-  if (event.key === 'Enter' && event.target.closest('button')) return
+  if (event.key === 'Enter' && event.target.closest?.('button')) return
   if (!isSwitchingRungs(event) && !/^([a-z]|Enter|Backspace)$/i.test(event.key)) return
   event.preventDefault()
   press(event.key)
 }
 
-async function start() {
-  const response = await fetch(PUZZLE_URL)
-  state = game.newGame(await response.json())
-  buildBoard()
-  buildKeyboard()
-  render()
-  document.addEventListener('keydown', handleKeydown)
+async function fetchPuzzle(date) {
+  try {
+    const response = await fetch(`puzzles/${date}.json`)
+    if (response.status === 404) return { status: 'missing' }
+    if (!response.ok) return { status: 'error' }
+    return { status: 'ready', puzzle: await response.json() }
+  } catch {
+    return { status: 'error' }
+  }
 }
 
-start()
+async function load() {
+  const date = localDate(new Date())
+  board.dataset.puzzle = 'loading'
+  showSkeleton()
+  const { status, puzzle } = await fetchPuzzle(date)
+  board.dataset.puzzle = status
+  noticeText.textContent = NOTICES[status] ?? ''
+  if (puzzle) play(puzzle, date)
+}
+
+document.title = NAME
+nameLabel.textContent = NAME
+lifeMarkers = Array.from({ length: game.LIVES }, () => element('span', 'life', livesBar))
+buildKeyboard()
+document.addEventListener('keydown', handleKeydown)
+retryButton.addEventListener('click', load)
+load()

@@ -19,3 +19,11 @@ npm test
 ```
 
 Runs the game-rule tests in `test/` with Node's built-in test runner (Node 22+).
+
+## Puzzles
+
+One file per day in `public/puzzles/YYYY-MM-DD.json` (schema in [docs/mvp.md](docs/mvp.md) §5). Check them with:
+
+```sh
+npm run validate
+```

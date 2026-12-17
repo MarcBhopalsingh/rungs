@@ -8,14 +8,18 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <main class="game" data-outcome="playing">
+  <main class="game" data-puzzle="loading" data-outcome="playing">
     <header class="header">
-      <h1 class="title">Rungs</h1>
+      <h1 class="title"><span class="name"></span> <span class="number"></span></h1>
     </header>
     <div class="lives" role="img" aria-label="5 lives left"></div>
     <ol class="chain"></ol>
+    <div class="notice">
+      <p class="notice-text"></p>
+      <button class="retry" type="button">Retry</button>
+    </div>
     <p class="message" role="status" aria-live="polite"></p>
-    <button class="reveal" type="button">Reveal letter <span class="cost">−1 life</span></button>
+    <button class="reveal" type="button" disabled>Reveal letter <span class="cost">−1 life</span></button>
     <div class="keyboard"></div>
   </main>
 </body>

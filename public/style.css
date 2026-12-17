@@ -307,6 +307,32 @@ button {
   color: var(--red);
 }
 
+/* Loading, no puzzle and error */
+
+.notice,
+.retry {
+  display: none;
+}
+
+.game[data-puzzle="missing"] .chain,
+.game[data-puzzle="error"] .chain {
+  display: none;
+}
+
+.game[data-puzzle="missing"] .notice,
+.game[data-puzzle="error"] .notice {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.game[data-puzzle="error"] .retry {
+  display: block;
+}
+
 /* Message, reveal, keyboard */
 
 .message {
@@ -410,7 +436,8 @@ button {
   font-size: 20px;
 }
 
-.game:not([data-outcome="playing"]) .keyboard {
+.game:not([data-outcome="playing"]) .keyboard,
+.game:not([data-puzzle="ready"]) .keyboard {
   opacity: 0.4;
   pointer-events: none;
 }
