@@ -33,7 +33,11 @@ function pulse(el, className) {
   el.classList.remove(className)
   void el.offsetWidth
   el.classList.add(className)
-  el.addEventListener('animationend', () => el.classList.remove(className), { once: true })
+  el.addEventListener('animationend', function end(event) {
+    if (event.target !== el) return
+    el.classList.remove(className)
+    el.removeEventListener('animationend', end)
+  })
 }
 
 function buildBoard() {

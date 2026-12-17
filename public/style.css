@@ -1,27 +1,127 @@
+/*
+  Wada 313: Carmine #cc1236, Yellow #fff200, Diamine Green #1a7444, Black #111314.
+  Derived: --bg is Yellow 12% on white, --clue is Yellow 40% on white,
+  --red-tint is Carmine 12% on white, --muted is Black 60% on --bg,
+  --line is Black 30% on --bg.
+*/
+:root {
+  --bg: #fffde0;
+  --paper: #ffffff;
+  --ink: #111314;
+  --muted: #707066;
+  --line: #b8b5a3;
+  --clue: #fffa99;
+  --red-tint: #f9e3e7;
+  --yellow: #fff200;
+  --green: #1a7444;
+  --red: #cc1236;
+
+  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rail: 14px;
+  --tile: min(44px, calc(10vw - 2px), calc((100dvh - 430px) / 7));
+  --gap: max(3px, calc(var(--tile) / 9));
+  --radius: 7px;
+  --lift: 0 3px 0 var(--ink);
+
+  --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.7 1.2 5.4 3.1 1.7-1.9 3.2-3.1 5.4-3.1 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E");
+  --heart-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 19.6s-6.7-4.1-8.6-8.2C2.2 8.6 3.8 5.7 6.6 5.7c1.9 0 3.2 1.1 5.4 3.6 2.2-2.5 3.5-3.6 5.4-3.6 2.8 0 4.4 2.9 3.2 5.7-1.9 4.1-8.6 8.2-8.6 8.2z' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
+  display: grid;
+  align-content: center;
+  min-height: 100dvh;
   margin: 0;
-  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .game {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  width: 100%;
+  height: min(100dvh, 760px);
   max-width: 500px;
   margin: 0 auto;
-  padding: 12px;
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
 }
+
+.header {
+  width: 100%;
+  text-align: center;
+  border-bottom: 2px solid var(--ink);
+}
+
+.title {
+  margin: 0;
+  padding-bottom: 4px;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Lives */
+
+.lives {
+  display: flex;
+  gap: 6px;
+  height: 22px;
+}
+
+.life {
+  position: relative;
+  width: 24px;
+}
+
+.life::before,
+.life::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  mask: var(--heart) center / contain no-repeat;
+}
+
+.life::after {
+  opacity: 0;
+}
+
+.life[data-lost="true"]::before {
+  background: var(--muted);
+  mask-image: var(--heart-empty);
+}
+
+.life.just-lost::after {
+  animation: heart-drop 600ms ease-in;
+}
+
+/* The chain */
 
 .chain {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -31,83 +131,435 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
 }
+
+.rung:focus {
+  outline: none;
+}
+
+.link {
+  position: relative;
+  z-index: -1;
+  display: block;
+  width: 22px;
+  height: var(--rail);
+}
+
+.link::before,
+.link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 30%;
+  border-inline: 4px solid var(--line);
+}
+
+.link::before {
+  top: 0;
+}
+
+.link::after {
+  bottom: 0;
+}
+
+.link[data-connected="true"]::before,
+.link[data-connected="true"]::after {
+  height: 51%;
+  border-color: var(--green);
+}
+
+.link.just-connected::before,
+.link.just-connected::after {
+  animation: connect 360ms 120ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+.tiles {
+  position: relative;
+  display: flex;
+  gap: var(--gap);
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: calc(var(--tile) * 0.55);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.tiles::before,
+.tiles::after {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: calc(var(--tile) * 0.55);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tiles::before {
+  right: calc(100% + 8px);
+}
+
+.tiles::after {
+  left: calc(100% + 8px);
+}
+
+/* Given end words: the anchors of the ladder */
+
+.rung[data-state="end"] .tile {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Hidden, not yet reachable */
+
+.rung[data-state="hidden"] .tile {
+  border-style: dashed;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+/* Active: reachable, tap to focus */
 
 .rung[data-state="active"],
 .rung[data-state="focused"] {
   cursor: pointer;
 }
 
+.rung[data-state="active"] .tile[data-state="revealed"],
+.rung[data-state="focused"] .tile[data-state="revealed"] {
+  background: var(--clue);
+}
+
+@media (hover: hover) {
+  .rung[data-state="active"]:hover .tile {
+    box-shadow: var(--lift);
+  }
+}
+
+/* Focused: where typing goes */
+
 .rung[data-state="focused"] .tiles {
-  outline: 2px solid;
-  outline-offset: 2px;
+  translate: 0 -2px;
 }
 
-.rung[data-state="hidden"] {
-  opacity: 0.5;
+.rung[data-state="focused"] .tile {
+  border-width: 3px;
+  box-shadow: var(--lift);
 }
 
-.link {
-  width: 2px;
-  height: 6px;
-  background: currentColor;
+.rung[data-state="focused"] .tiles::before {
+  content: "\25B6\FE0E";
+  font-size: calc(var(--tile) * 0.45);
 }
 
-.tiles {
-  display: flex;
-  gap: 4px;
+.rung[data-state="focused"] .tile:not([data-state="empty"]) + .tile[data-state="empty"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 25% 18%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+  animation: caret 1s steps(1) infinite;
 }
 
-.tile {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid;
-  font-weight: bold;
+/* Solved, given by hints, unsolved at the end */
+
+.rung[data-state="solved"] .tile {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--paper);
 }
 
-.lives {
-  display: flex;
-  gap: 6px;
+.rung[data-state="solved"] .tiles::after {
+  content: "\2713";
+  color: var(--green);
 }
 
-.life::before {
-  content: "●";
+.rung[data-state="given"] .tile {
+  background: var(--yellow);
 }
 
-.life[data-lost="true"]::before {
-  content: "○";
+.rung[data-state="given"] .tiles::after {
+  content: "hint";
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
+
+.rung[data-state="unsolved"] .tile {
+  border-style: dashed;
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.rung[data-state="unsolved"] .tiles::after {
+  content: "\2715";
+  color: var(--red);
+}
+
+/* Message, reveal, keyboard */
 
 .message {
-  min-height: 1.5em;
+  min-height: 20px;
   margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.game[data-outcome="won"] .message {
+  color: var(--green);
+}
+
+.game[data-outcome="lost"] .message {
+  color: var(--red);
+}
+
+.reveal,
+.key {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.reveal:active,
+.key:active {
+  translate: 0 3px;
+  box-shadow: none;
+}
+
+.reveal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 6px 0 14px;
+  border-radius: 999px;
+  font-size: 15px;
+}
+
+.cost {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--paper);
+  font-size: 13px;
+}
+
+.reveal:disabled {
+  border-color: var(--line);
+  box-shadow: none;
+  color: var(--muted);
+  cursor: default;
+  translate: none;
+}
+
+.reveal:disabled .cost {
+  background: var(--line);
+  color: var(--ink);
 }
 
 .keyboard {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
+  padding-bottom: 3px;
 }
 
 .keyboard-row {
   display: flex;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .key {
   flex: 1;
   max-width: 44px;
-  height: 48px;
+  height: 46px;
   padding: 0;
+  border-radius: var(--radius);
+  font-size: 17px;
 }
 
 .key[data-key="Enter"],
 .key[data-key="Backspace"] {
-  max-width: 66px;
   flex: 1.5;
+  max-width: 66px;
+  font-size: 13px;
+}
+
+.key[data-key="Enter"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.key[data-key="Backspace"] {
+  font-size: 20px;
+}
+
+.game:not([data-outcome="playing"]) .keyboard {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Moments */
+
+.rung.just-focused {
+  animation: hop 260ms ease-out;
+}
+
+.rung.just-incomplete {
+  animation: nudge 220ms ease-in-out;
+}
+
+.rung.just-wrong {
+  animation: shake 360ms ease-in-out;
+}
+
+.rung.just-wrong .tile[data-state="empty"] {
+  animation: flash-red 360ms ease-out;
+}
+
+.tile.just-revealed {
+  animation: pop-clue 420ms 180ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+.rung.just-solved,
+.rung.just-given,
+.rung.just-unsolved {
+  animation: hold 640ms;
+}
+
+.rung.just-solved .tile,
+.rung.just-given .tile {
+  animation: pop-in 300ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+.rung.just-solved .tile {
+  --from: var(--paper);
+}
+
+.rung.just-given .tile {
+  --from: var(--clue);
+}
+
+.rung.just-unsolved .tile {
+  animation: flip-in 360ms ease-out backwards;
+}
+
+.rung:is(.just-solved, .just-given, .just-unsolved) .tile:nth-child(2) { animation-delay: 45ms; }
+.rung:is(.just-solved, .just-given, .just-unsolved) .tile:nth-child(3) { animation-delay: 90ms; }
+.rung:is(.just-solved, .just-given, .just-unsolved) .tile:nth-child(4) { animation-delay: 135ms; }
+.rung:is(.just-solved, .just-given, .just-unsolved) .tile:nth-child(5) { animation-delay: 180ms; }
+.rung:is(.just-solved, .just-given, .just-unsolved) .tile:nth-child(6) { animation-delay: 225ms; }
+.rung:is(.just-solved, .just-given, .just-unsolved) .tile:nth-child(7) { animation-delay: 270ms; }
+
+.game.just-won,
+.game.just-lost {
+  animation: hold 1200ms;
+}
+
+.game.just-won .rung .tiles {
+  animation: bounce 340ms ease-out backwards;
+}
+
+.game.just-won .rung .link {
+  animation: glow-rail 340ms ease-out backwards;
+}
+
+.game:is(.just-won, .just-lost) .rung:nth-child(2) :is(.tiles, .link) { animation-delay: 110ms; }
+.game:is(.just-won, .just-lost) .rung:nth-child(3) :is(.tiles, .link) { animation-delay: 220ms; }
+.game:is(.just-won, .just-lost) .rung:nth-child(4) :is(.tiles, .link) { animation-delay: 330ms; }
+.game:is(.just-won, .just-lost) .rung:nth-child(5) :is(.tiles, .link) { animation-delay: 440ms; }
+.game:is(.just-won, .just-lost) .rung:nth-child(6) :is(.tiles, .link) { animation-delay: 550ms; }
+.game:is(.just-won, .just-lost) .rung:nth-child(7) :is(.tiles, .link) { animation-delay: 660ms; }
+
+.game.just-lost .rung[data-state="unsolved"] .tiles {
+  animation: sink 400ms ease-out backwards;
+}
+
+@keyframes hold {
+  to { opacity: 1; }
+}
+
+@keyframes hop {
+  40% { transform: translateY(-5px); }
+}
+
+@keyframes nudge {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@keyframes shake {
+  15%, 55% { transform: translateX(-8px); }
+  35%, 75% { transform: translateX(8px); }
+  90% { transform: translateX(-2px); }
+}
+
+@keyframes flash-red {
+  0%, 60% { border-color: var(--red); background: var(--red-tint); }
+}
+
+@keyframes pop-clue {
+  0% { transform: scale(0.3); background: var(--yellow); }
+  60% { transform: scale(1.18); background: var(--yellow); }
+}
+
+@keyframes pop-in {
+  0% { transform: scale(1); background: var(--from); border-color: var(--ink); color: var(--ink); }
+  50% { transform: scale(1.16); }
+}
+
+@keyframes flip-in {
+  0% { transform: rotateX(90deg); }
+}
+
+@keyframes connect {
+  0% { height: 30%; border-color: var(--line); }
+}
+
+@keyframes bounce {
+  45% { transform: translateY(-7px); }
+}
+
+@keyframes glow-rail {
+  45% { transform: scaleX(1.35); }
+}
+
+@keyframes sink {
+  0% { transform: translateY(-6px); opacity: 0; }
+}
+
+@keyframes heart-drop {
+  0% { opacity: 1; transform: scale(1.25); }
+  25% { opacity: 1; transform: scale(1.25) rotate(-12deg); }
+  100% { opacity: 0; transform: translateY(18px) rotate(20deg) scale(0.6); }
+}
+
+@keyframes caret {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

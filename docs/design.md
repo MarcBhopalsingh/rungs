@@ -1,0 +1,77 @@
+# Rungs: design
+
+Owned by the designer. How Rungs looks, so later features stay consistent. All values live as custom properties at the top of [public/style.css](../public/style.css).
+
+## Direction
+
+A game-show ladder: bold primaries on warm paper, chunky rounded letters, tiles with a hard 3px "lift" shadow that reads as pressable. The chain is a ladder: each word is a rung of tiles and each pair is joined by two short rails. Rails are broken stubs until both neighbours are known, then they snap together in green.
+
+## Colour: Wada 313
+
+Carmine, Yellow, Diamine Green, Black. One meaning per colour:
+
+| token | hex | meaning |
+|---|---|---|
+| `--bg` | `#fffde0` | page (derived: Yellow 12% on white) |
+| `--paper` | `#ffffff` | open tiles, keys, buttons |
+| `--ink` | `#111314` | text, borders, the end words, primary action (Enter) |
+| `--muted` | `#707066` | inactive text, lost lives (derived: Black 60% on `--bg`) |
+| `--line` | `#b8b5a3` | unreachable tiles, unconnected rails, disabled (derived: Black 30% on `--bg`) |
+| `--clue` | `#fffa99` | a letter the game showed you (derived: Yellow 40% on white) |
+| `--yellow` | `#fff200` | a word the game gave you (all clues) |
+| `--green` | `#1a7444` | solved, connected |
+| `--red` | `#cc1236` | lives, cost, wrong, unsolved |
+| `--red-tint` | `#f9e3e7` | wrong-guess flash (derived: Carmine 12% on white) |
+
+Contrast: ink on bg 18.1:1, muted on bg 4.9:1, white on green 5.8:1, red on white 5.7:1, white on red 5.7:1, ink on clue 17.2:1, ink on yellow 15.9:1. `--line` (2.0:1) is only used for things that can't be acted on.
+
+No dark theme in the MVP.
+
+## Type
+
+System rounded stack (`ui-rounded`, SF Pro Rounded, then system-ui). No web font. Weights 800 to 900 for tiles, keys and the title; the title is uppercase with 0.04em tracking. Tile letters are 55% of the tile size.
+
+## Sizing
+
+Mobile-first; fits 375×667 with no scroll. The column is at most 500px wide and 760px tall, centred. `--tile` scales with both width and height (34px at 375×667, capped at 44px). Rails are 14px tall. Keys are 46px tall.
+
+## The chain
+
+| rung state | look | non-colour cue |
+|---|---|---|
+| `end` | ink tiles, light letters | the anchors at both ends |
+| `hidden` | dashed `--line` tiles, muted first letter | dashed |
+| `active` | paper tiles, ink border, clue letter in `--clue` | solid border, hover lift |
+| `focused` | as active plus 3px border, lift shadow, raised 2px | ▶ marker left, blinking underline caret in the next blank |
+| `solved` | green tiles, white letters | ✓ right |
+| `given` | yellow tiles | "HINT" right |
+| `unsolved` | paper tiles, dashed red border, red letters | ✕ right |
+
+Tile states: `revealed` in an open rung uses `--clue`; `typed` and `empty` are paper. Rails (`.link`): `data-connected="false"` shows grey stubs with a gap, `true` shows solid green rails.
+
+Status markers sit outside the tiles (`.tiles::before` and `::after`), so they never change a word's width.
+
+## Controls
+
+- Keys and the Reveal button share one style: paper, 2px ink border, lift shadow; pressing drops them 3px.
+- Enter is ink-filled (the primary action).
+- Reveal letter is a pill with a red "−1 life" tag, so the cost is part of the control.
+- When the game ends, the keyboard fades to 40% and stops taking clicks, and Reveal shows as disabled.
+- Focus ring: 3px ink outline, 2px offset, on `:focus-visible`. Rungs don't get the ring: the focused-rung style is the indicator and DOM focus always follows it.
+
+## Motion
+
+Animations hang off the `just-*` classes main.js adds and removes on `animationend`. `pulse()` only reacts to the element's own animation, so every `just-*` class must animate the element itself (a `hold` keyframe is fine when only children move).
+
+- Right guess: tiles pop to green left to right (45ms stagger), rails snap shut with an overshoot 120ms later, the next rung hops.
+- Wrong guess: rung shakes (360ms), blanks flash red, the new clue letter pops in yellow, a heart falls off.
+- Not enough letters: small nudge. Focus switch: small hop.
+- Win: `.game.just-won` lasts 1.2s; every rung bounces and every rail pulses top to bottom (110ms stagger, done by ~1s). Show the result card after it ends.
+- Loss: `.game.just-lost` lasts 1.2s; unsolved rungs flip in and sink into place top to bottom.
+- `prefers-reduced-motion`: every animation runs at 1ms with no delay, so the classes still clear.
+
+## For later features
+
+- F2 loading: render the skeleton as 7 `hidden` rungs (dashed tiles) with unconnected rails at the real tile size, so nothing shifts. No puzzle and error: one line in the message style centred in the chain area; Retry uses the key/Reveal button style.
+- F3 result card: paper panel, 2px ink border, 12px radius, lift shadow; share squares at 28px; Share is the ink primary button. Wait for `.game.just-won` / `.game.just-lost` to end before showing it. Toast: ink pill, light text.
+- F4 overlays: same panel as the result card over `--bg` at 85% opacity. Header buttons (? and stats) are 36px round paper buttons with the lift shadow, either side of the title.
