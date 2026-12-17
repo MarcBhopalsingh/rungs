@@ -1,6 +1,9 @@
 import * as game from './game.js'
 import { NAME } from './config.js'
 import { localDate, puzzleNumber } from './dates.js'
+import { loadGame, saveGame, loadStats, saveStats, pruneGames } from './storage.js'
+import { recordWin, recordLoss } from './stats.js'
+import { showResult } from './result.js'
 
 const SKELETON_WORDS = Array(7).fill('-----')
 const KEY_ROWS = [[...'QWERTYUIOP'], [...'ASDFGHJKL'], ['Enter', ...'ZXCVBNM', 'Backspace']]
@@ -26,6 +29,7 @@ const numberLabel = document.querySelector('.number')
 const noticeText = document.querySelector('.notice-text')
 const retryButton = document.querySelector('.retry')
 
+let date
 let state
 let rungs
 let links
@@ -39,7 +43,7 @@ function element(tag, className, parent) {
   return el
 }
 
-function pulse(el, className) {
+function pulse(el, className, onEnd) {
   el.classList.remove(className)
   void el.offsetWidth
   el.classList.add(className)
@@ -47,6 +51,7 @@ function pulse(el, className) {
     if (event.target !== el) return
     el.classList.remove(className)
     el.removeEventListener('animationend', end)
+    onEnd?.()
   })
 }
 
@@ -68,8 +73,8 @@ function showSkeleton() {
   tileRows.flat().forEach(tile => (tile.dataset.state = 'empty'))
 }
 
-function play(puzzle, date) {
-  state = game.newGame(puzzle)
+function play(puzzle) {
+  state = loadGame(date) ?? game.newGame(puzzle)
   numberLabel.textContent = `#${puzzleNumber(date)}`
   buildChain(state.words)
   rungs.forEach((rung, i) => {
@@ -77,6 +82,10 @@ function play(puzzle, date) {
     rung.addEventListener('click', () => update(game.focusRung(state, i)))
   })
   render()
+  const outcome = game.outcome(state)
+  if (outcome === 'playing') return
+  message.textContent = MESSAGES[outcome]
+  showResult(state, date)
 }
 
 function buildKeyboard() {
@@ -148,7 +157,12 @@ function animate(previous, result) {
   if (result === 'incomplete') pulse(rungs[state.focus], 'just-incomplete')
   const outcome = game.outcome(state)
   if (state.focus !== previous.focus && outcome === 'playing') pulse(rungs[state.focus], 'just-focused')
-  if (outcome !== game.outcome(previous)) pulse(board, `just-${outcome}`)
+}
+
+function finish(outcome) {
+  const stats = loadStats()
+  saveStats(outcome === 'won' ? recordWin(stats, date, game.LIVES - game.lives(state)) : recordLoss(stats))
+  pulse(board, `just-${outcome}`, () => showResult(state, date))
 }
 
 function update(next, result) {
@@ -156,9 +170,12 @@ function update(next, result) {
   if (next === state && !result) return
   const previous = state
   state = next
+  saveGame(date, state)
   render()
   animate(previous, result)
-  message.textContent = MESSAGES[game.outcome(state)] ?? MESSAGES[result] ?? ''
+  const outcome = game.outcome(state)
+  message.textContent = MESSAGES[outcome] ?? MESSAGES[result] ?? ''
+  if (outcome !== 'playing') finish(outcome)
 }
 
 function press(key) {
@@ -196,13 +213,13 @@ async function fetchPuzzle(date) {
 }
 
 async function load() {
-  const date = localDate(new Date())
+  date = localDate(new Date())
   board.dataset.puzzle = 'loading'
   showSkeleton()
   const { status, puzzle } = await fetchPuzzle(date)
   board.dataset.puzzle = status
   noticeText.textContent = NOTICES[status] ?? ''
-  if (puzzle) play(puzzle, date)
+  if (puzzle) play(puzzle)
 }
 
 document.title = NAME
@@ -211,4 +228,5 @@ lifeMarkers = Array.from({ length: game.LIVES }, () => element('span', 'life', l
 buildKeyboard()
 document.addEventListener('keydown', handleKeydown)
 retryButton.addEventListener('click', load)
+pruneGames(localDate(new Date()))
 load()

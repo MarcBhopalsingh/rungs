@@ -1,0 +1,99 @@
+import { LIVES, lives, outcome } from './game.js'
+import { NAME } from './config.js'
+import { SQUARES, marks, shareText } from './share.js'
+import { loadStats } from './storage.js'
+import { streakOn, winPercent } from './stats.js'
+import { formatCountdown, msUntilNextPuzzle, puzzleNumber } from './dates.js'
+
+const TOAST_MS = 2000
+const TICK_MS = 1000
+
+const dialog = document.querySelector('.result')
+const headline = dialog.querySelector('.result-headline')
+const detail = dialog.querySelector('.result-detail')
+const squares = dialog.querySelector('.squares')
+const shareButton = dialog.querySelector('.share')
+const statsBlock = dialog.querySelector('.stats')
+const nextButton = dialog.querySelector('.next')
+const toast = dialog.querySelector('.toast')
+
+let text
+let countdown
+let toastTimer
+
+export function renderStats(container, stats, date) {
+  const numbers = [
+    ['Played', stats.played],
+    ['Win %', winPercent(stats)],
+    ['Current streak', streakOn(stats, date)],
+    ['Max streak', stats.maxStreak],
+  ]
+  const most = Math.max(1, ...Object.values(stats.distribution))
+  container.innerHTML = `
+    <dl class="stats-numbers">
+      ${numbers.map(([label, value]) => `<div class="stat"><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
+    </dl>
+    <h3 class="distribution-title">Mistakes</h3>
+    <ol class="distribution">
+      ${Object.entries(stats.distribution).map(([bucket, count]) => `
+        <li class="bar" data-bucket="${bucket}" style="--fraction: ${count / most}">
+          <span class="bar-label">${bucket === 'lost' ? '✕' : bucket}</span>
+          <span class="bar-count">${count}</span>
+        </li>`).join('')}
+    </ol>`
+}
+
+function summary(state) {
+  if (outcome(state) === 'lost') return ['Chain snapped', 'Out of lives']
+  const mistakes = LIVES - lives(state)
+  if (!mistakes) return ['Perfect chain', 'No mistakes']
+  return ['Chain complete', `${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'}`]
+}
+
+function square(mark) {
+  const el = document.createElement('span')
+  el.className = 'square'
+  el.dataset.mark = mark
+  el.textContent = SQUARES[mark]
+  return el
+}
+
+function tick(date) {
+  const left = msUntilNextPuzzle(date, new Date())
+  nextButton.disabled = left > 0
+  nextButton.textContent = left > 0 ? `Next ${NAME} in ${formatCountdown(left)}` : 'New puzzle ready'
+}
+
+export function showResult(state, date) {
+  const [title, subtitle] = summary(state)
+  headline.textContent = title
+  detail.textContent = subtitle
+  dialog.dataset.outcome = outcome(state)
+  squares.replaceChildren(...marks(state).map(square))
+  renderStats(statsBlock, loadStats(), date)
+  text = shareText(state, puzzleNumber(date))
+  tick(date)
+  clearInterval(countdown)
+  countdown = setInterval(() => tick(date), TICK_MS)
+  dialog.showModal()
+}
+
+function showToast(message) {
+  toast.textContent = message
+  toast.hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (toast.hidden = true), TOAST_MS)
+}
+
+async function copy() {
+  await navigator.clipboard.writeText(text)
+  showToast('Copied')
+}
+
+function share() {
+  if (!navigator.share) return copy()
+  navigator.share({ text }).catch(error => error.name !== 'AbortError' && copy())
+}
+
+shareButton.addEventListener('click', share)
+nextButton.addEventListener('click', () => location.reload())

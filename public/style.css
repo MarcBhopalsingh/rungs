@@ -682,3 +682,17 @@ button {
     animation-iteration-count: 1 !important;
   }
 }
+
+.distribution {
+  list-style: none;
+  padding: 0;
+}
+
+.bar {
+  display: flex;
+  gap: 4px;
+}
+
+.bar-count {
+  min-width: calc(var(--fraction) * 90%);
+}
