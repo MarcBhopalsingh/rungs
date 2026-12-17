@@ -1,3 +1,3 @@
 export const NAME = 'Rungs'
 export const LAUNCH_DATE = '2026-12-17'
-export const SITE_URL = 'https://rungs.example'
+export const SITE_URL = 'https://marcbhopalsingh.github.io/rungs/'
