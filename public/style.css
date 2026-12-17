@@ -155,7 +155,6 @@ button {
 .link {
   position: relative;
   z-index: -1;
-  display: block;
   width: 22px;
   height: var(--rail);
 }

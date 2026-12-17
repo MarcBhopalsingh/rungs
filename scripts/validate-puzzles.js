@@ -11,10 +11,6 @@ const HIDDEN_WORD_LENGTH = { min: 3, max: 7 }
 const LETTERS = /^[A-Z]+$/
 const HIDDEN_INDEX = /^[1-5]$/
 
-function isEnd(index) {
-  return index === 0 || index === CHAIN_LENGTH - 1
-}
-
 function compound(link) {
   return String(link).toLowerCase().replace(/[ -]/g, '')
 }
@@ -28,7 +24,7 @@ export function puzzleErrors(filename, { date, words, links, accept = {} }) {
   }
 
   words.forEach((word, i) => {
-    const { min, max } = isEnd(i) ? END_WORD_LENGTH : HIDDEN_WORD_LENGTH
+    const { min, max } = i === 0 || i === CHAIN_LENGTH - 1 ? END_WORD_LENGTH : HIDDEN_WORD_LENGTH
     if (!LETTERS.test(word)) errors.push(`word "${word}" must be uppercase A to Z`)
     else if (word.length < min || word.length > max) errors.push(`word "${word}" must be ${min} to ${max} letters`)
   })
@@ -82,17 +78,13 @@ export function reuseWarnings(puzzles) {
   return warnings
 }
 
-async function readPuzzle(filename) {
-  return JSON.parse(await readFile(new URL(filename, PUZZLE_DIR), 'utf8'))
-}
-
 async function main() {
   const filenames = (await readdir(PUZZLE_DIR)).filter(name => name.endsWith('.json'))
   const errors = []
   const puzzles = []
   for (const filename of filenames) {
     try {
-      const puzzle = await readPuzzle(filename)
+      const puzzle = JSON.parse(await readFile(new URL(filename, PUZZLE_DIR), 'utf8'))
       const fileErrors = puzzleErrors(filename, puzzle)
       errors.push(...fileErrors.map(error => `${filename}: ${error}`))
       if (!fileErrors.length) puzzles.push(puzzle)
