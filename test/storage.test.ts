@@ -1,16 +1,16 @@
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { newGame, type, submit, reveal, outcome } from '../public/game.js'
-import { loadGame, saveGame, loadStats, saveStats, pruneGames } from '../public/storage.js'
-import { EMPTY_STATS, recordWin } from '../public/stats.js'
+import { newGame, type, submit, reveal, outcome } from '../src/game.ts'
+import { loadGame, saveGame, loadStats, saveStats, pruneGames } from '../src/storage.ts'
+import { EMPTY_STATS, recordWin } from '../src/stats.ts'
 
 function fakeLocalStorage() {
-  const store = {}
+  const store: Record<string, string> = {}
   return Object.defineProperties(store, {
-    getItem: { value: key => (key in store ? store[key] : null) },
-    setItem: { value: (key, value) => (store[key] = String(value)) },
-    removeItem: { value: key => delete store[key] },
-  })
+    getItem: { value: (key: string) => (key in store ? store[key] : null) },
+    setItem: { value: (key: string, value: unknown) => (store[key] = String(value)) },
+    removeItem: { value: (key: string) => delete store[key] },
+  }) as unknown as Storage
 }
 
 beforeEach(() => {
@@ -34,7 +34,7 @@ test('has no game for a day not played', () => {
 test('restores a finished game as finished', () => {
   const lost = reveal(reveal(reveal(reveal(reveal(newGame(puzzle))))))
   saveGame('2027-01-01', lost)
-  assert.equal(outcome(loadGame('2027-01-01')), 'lost')
+  assert.equal(outcome(loadGame('2027-01-01')!), 'lost')
 })
 
 test('stats start empty and persist', () => {

@@ -1,6 +1,6 @@
 # Rungs: design
 
-Owned by the designer. How Rungs looks, so later features stay consistent. All values live as custom properties at the top of [public/style.css](../public/style.css).
+Owned by the designer. How Rungs looks, so later features stay consistent. All values live as custom properties at the top of [src/style.css](../src/style.css).
 
 ## Direction
 
@@ -81,7 +81,7 @@ Status markers sit outside the tiles (`.tiles::before` and `::after`), so they n
 
 ## Motion
 
-Animations hang off the `just-*` classes main.js adds and removes on `animationend`. `pulse()` only reacts to the element's own animation, so every `just-*` class must animate the element itself (a `hold` keyframe is fine when only children move).
+Animations hang off the `just-*` classes main.ts adds and removes on `animationend`. `pulse()` only reacts to the element's own animation, so every `just-*` class must animate the element itself (a `hold` keyframe is fine when only children move).
 
 - Right guess: tiles pop to green left to right (45ms stagger), rails snap shut with an overshoot 120ms later, the next rung hops.
 - Wrong guess: rung shakes (360ms), blanks flash red, the new clue letter pops in yellow, a heart falls off.

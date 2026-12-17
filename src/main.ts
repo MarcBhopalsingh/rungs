@@ -1,57 +1,60 @@
-import * as game from './game.js'
-import { NAME } from './config.js'
-import { localDate, puzzleNumber } from './dates.js'
-import { loadGame, saveGame, loadStats, saveStats, pruneGames, hasSeenHelp, markHelpSeen } from './storage.js'
-import { recordWin, recordLoss } from './stats.js'
-import { showResult, showStats } from './result.js'
+import * as game from './game.ts'
+import type { GameState, Outcome, Puzzle, SubmitResult } from './game.ts'
+import { NAME } from './config.ts'
+import { localDate, puzzleNumber } from './dates.ts'
+import { loadGame, saveGame, loadStats, saveStats, pruneGames, hasSeenHelp, markHelpSeen } from './storage.ts'
+import { recordWin, recordLoss } from './stats.ts'
+import { showResult, showStats } from './result.ts'
 
 const SKELETON_WORDS = Array(7).fill('-----')
 const KEY_ROWS = [[...'QWERTYUIOP'], [...'ASDFGHJKL'], ['Enter', ...'ZXCVBNM', 'Backspace']]
-const MESSAGES = {
+type PuzzleStatus = 'ready' | 'missing' | 'error'
+
+const MESSAGES: Partial<Record<Outcome | SubmitResult, string>> = {
   incomplete: 'Not enough letters',
   repeat: 'Already tried',
   won: 'You won',
   lost: 'Out of lives',
 }
-const STATE_LABELS = { end: '', given: 'given by hints' }
-const NOTICES = {
+const STATE_LABELS: Record<string, string> = { end: '', given: 'given by hints' }
+const NOTICES: Partial<Record<PuzzleStatus, string>> = {
   missing: "Today's chain is still being forged, check back soon",
   error: "Couldn't load today's puzzle",
 }
 
-const board = document.querySelector('.game')
-const chain = document.querySelector('.chain')
-const livesBar = document.querySelector('.lives')
-const message = document.querySelector('.message')
-const revealButton = document.querySelector('.reveal')
-const keyboard = document.querySelector('.keyboard')
-const nameLabel = document.querySelector('.name')
-const numberLabel = document.querySelector('.number')
-const noticeText = document.querySelector('.notice-text')
-const retryButton = document.querySelector('.retry')
-const header = document.querySelector('.header')
-const helpPanel = document.querySelector('.help')
+const board = document.querySelector<HTMLElement>('.game')!
+const chain = document.querySelector<HTMLOListElement>('.chain')!
+const livesBar = document.querySelector<HTMLElement>('.lives')!
+const message = document.querySelector<HTMLElement>('.message')!
+const revealButton = document.querySelector<HTMLButtonElement>('.reveal')!
+const keyboard = document.querySelector<HTMLElement>('.keyboard')!
+const nameLabel = document.querySelector<HTMLElement>('.name')!
+const numberLabel = document.querySelector<HTMLElement>('.number')!
+const noticeText = document.querySelector<HTMLElement>('.notice-text')!
+const retryButton = document.querySelector<HTMLButtonElement>('.retry')!
+const header = document.querySelector<HTMLElement>('.header')!
+const helpPanel = document.querySelector<HTMLDialogElement>('.help')!
 const lifeMarkers = Array.from({ length: game.LIVES }, () => element('span', 'life', livesBar))
 
-let date
-let state
-let rungs
-let links
-let tileRows
+let date: string
+let state: GameState
+let rungs: HTMLLIElement[]
+let links: (HTMLSpanElement | false)[]
+let tileRows: HTMLSpanElement[][]
 
-function element(tag, className, parent, index) {
+function element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className: string, parent: Element, index?: number) {
   const el = document.createElement(tag)
   el.className = className
-  if (index !== undefined) el.style.setProperty('--i', index)
+  if (index !== undefined) el.style.setProperty('--i', String(index))
   parent.append(el)
   return el
 }
 
-function pulse(el, className, onEnd) {
+function pulse(el: HTMLElement, className: string, onEnd?: () => void) {
   el.classList.remove(className)
   void el.offsetWidth
   el.classList.add(className)
-  el.addEventListener('animationend', function end(event) {
+  el.addEventListener('animationend', function end(event: AnimationEvent) {
     if (event.target !== el) return
     el.classList.remove(className)
     el.removeEventListener('animationend', end)
@@ -59,7 +62,7 @@ function pulse(el, className, onEnd) {
   })
 }
 
-function buildChain(words) {
+function buildChain(words: string[]) {
   chain.replaceChildren()
   rungs = words.map((_, i) => element('li', 'rung', chain, i))
   links = rungs.map((rung, i) => i > 0 && element('span', 'link', rung))
@@ -74,11 +77,11 @@ function buildChain(words) {
 function showSkeleton() {
   buildChain(SKELETON_WORDS)
   rungs.forEach(rung => (rung.dataset.state = 'hidden'))
-  links.forEach(link => link && (link.dataset.connected = false))
+  links.forEach(link => link && (link.dataset.connected = 'false'))
   tileRows.flat().forEach(tile => (tile.dataset.state = 'empty'))
 }
 
-function play(puzzle) {
+function play(puzzle: Puzzle) {
   state = loadGame(date) ?? game.newGame(puzzle)
   numberLabel.textContent = `#${puzzleNumber(date)}`
   buildChain(state.words)
@@ -86,7 +89,7 @@ function play(puzzle) {
   render()
   const outcome = game.outcome(state)
   if (outcome === 'playing') return
-  message.textContent = MESSAGES[outcome]
+  message.textContent = MESSAGES[outcome] ?? ''
   showResult(state, date)
 }
 
@@ -102,21 +105,21 @@ function buildKeyboard() {
     })
   })
   keyboard.addEventListener('click', event => {
-    const key = event.target.closest('.key')?.dataset.key
+    const key = (event.target as Element).closest<HTMLElement>('.key')?.dataset.key
     if (key) press(key)
   })
   revealButton.addEventListener('click', () => update(game.reveal(state)))
 }
 
-function rungState(i) {
+function rungState(i: number) {
   const { status } = state.rungs[i]
   if (status !== 'hidden') return status
   if (!game.activeRungs(state).includes(i)) return 'hidden'
   return i === state.focus ? 'focused' : 'active'
 }
 
-function rungLabel(i, rungState) {
-  const lettersIn = tileState => game.tiles(state, i).filter(tile => tile.state === tileState).map(tile => tile.letter).join('')
+function rungLabel(i: number, rungState: string) {
+  const lettersIn = (tileState: game.Tile['state']) => game.tiles(state, i).filter(tile => tile.state === tileState).map(tile => tile.letter).join('')
   const typed = lettersIn('typed')
   const content = state.rungs[i].status === 'hidden'
     ? [`${state.words[i].length} letters`, `starts with ${lettersIn('revealed')}`, typed && `typed ${typed}`]
@@ -124,19 +127,21 @@ function rungLabel(i, rungState) {
   return [`Rung ${i + 1} of ${state.words.length}`, ...content, STATE_LABELS[rungState] ?? rungState].filter(Boolean).join(', ')
 }
 
-function isConnected(snapshot, i) {
-  const isKnown = j => ['end', 'solved', 'given'].includes(snapshot.rungs[j].status)
+function isConnected(snapshot: GameState, i: number) {
+  const isKnown = (j: number) => ['end', 'solved', 'given'].includes(snapshot.rungs[j].status)
   return isKnown(i - 1) && isKnown(i)
 }
 
 function render() {
   const active = game.activeRungs(state)
   rungs.forEach((rung, i) => {
-    rung.dataset.state = rungState(i)
-    rung.setAttribute('aria-label', rungLabel(i, rung.dataset.state))
+    const shown = rungState(i)
+    rung.dataset.state = shown
+    rung.setAttribute('aria-label', rungLabel(i, shown))
     if (active.includes(i)) rung.tabIndex = 0
     else rung.removeAttribute('tabindex')
-    if (links[i]) links[i].dataset.connected = isConnected(state, i)
+    const link = links[i]
+    if (link) link.dataset.connected = String(isConnected(state, i))
     game.tiles(state, i).forEach((tile, j) => {
       tileRows[i][j].textContent = tile.letter
       tileRows[i][j].dataset.state = tile.state
@@ -144,22 +149,23 @@ function render() {
   })
 
   const livesLeft = game.lives(state)
-  lifeMarkers.forEach((life, i) => (life.dataset.lost = i >= livesLeft))
+  lifeMarkers.forEach((life, i) => (life.dataset.lost = String(i >= livesLeft)))
   livesBar.setAttribute('aria-label', `${livesLeft} ${livesLeft === 1 ? 'life' : 'lives'} left`)
 
   const outcome = game.outcome(state)
   board.dataset.outcome = outcome
   revealButton.disabled = outcome !== 'playing'
-  const focusIsOnBoard = document.activeElement === document.body || rungs.includes(document.activeElement)
+  const focusIsOnBoard = document.activeElement === document.body || rungs.some(rung => rung === document.activeElement)
   if (outcome === 'playing' && focusIsOnBoard) rungs[state.focus].focus()
 }
 
-function animate(previous, result) {
+function animate(previous: GameState, result?: SubmitResult) {
   state.rungs.forEach((rung, i) => {
     const before = previous.rungs[i]
+    const link = links[i]
     if (rung.status !== before.status) pulse(rungs[i], `just-${rung.status}`)
-    if (rung.revealed > before.revealed) pulse(tileRows[i][rung.revealed - 1], 'just-revealed')
-    if (links[i] && isConnected(state, i) && !isConnected(previous, i)) pulse(links[i], 'just-connected')
+    if (game.isWordRung(rung) && game.isWordRung(before) && rung.revealed > before.revealed) pulse(tileRows[i][rung.revealed - 1], 'just-revealed')
+    if (link && isConnected(state, i) && !isConnected(previous, i)) pulse(link, 'just-connected')
   })
 
   for (let i = game.lives(state); i < game.lives(previous); i++) pulse(lifeMarkers[i], 'just-lost')
@@ -169,13 +175,13 @@ function animate(previous, result) {
   if (state.focus !== previous.focus && outcome === 'playing') pulse(rungs[state.focus], 'just-focused')
 }
 
-function finish(outcome) {
+function finish(outcome: Outcome) {
   const stats = loadStats()
   saveStats(outcome === 'won' ? recordWin(stats, date, game.LIVES - game.lives(state)) : recordLoss(stats))
   pulse(board, `just-${outcome}`, () => showResult(state, date))
 }
 
-function update(next, result) {
+function update(next: GameState, result?: SubmitResult) {
   if (game.outcome(state) !== 'playing') return
   if (next === state && !result) return
   const previous = state
@@ -184,11 +190,11 @@ function update(next, result) {
   render()
   animate(previous, result)
   const outcome = game.outcome(state)
-  message.textContent = MESSAGES[outcome] ?? MESSAGES[result] ?? ''
+  message.textContent = MESSAGES[outcome] ?? (result && MESSAGES[result]) ?? ''
   if (outcome !== 'playing') finish(outcome)
 }
 
-function press(key) {
+function press(key: string) {
   if (!state) return
   if (key === 'Enter') {
     const { state: next, result } = game.submit(state)
@@ -198,10 +204,10 @@ function press(key) {
   if (/^[a-z]$/i.test(key)) update(game.type(state, key))
 }
 
-function handleKeydown(event) {
+function handleKeydown(event: KeyboardEvent) {
   if (event.ctrlKey || event.metaKey || event.altKey) return
   if (document.querySelector('dialog[open]')) return
-  if (event.key === 'Enter' && event.target.closest?.('button')) return
+  if (event.key === 'Enter' && event.target instanceof Element && event.target.closest('button')) return
   if (!/^([a-z]|Enter|Backspace)$/i.test(event.key)) return
   event.preventDefault()
   press(event.key)
@@ -212,9 +218,9 @@ function openStats() {
   showStats(date)
 }
 
-async function fetchPuzzle(date) {
+async function fetchPuzzle(date: string): Promise<{ status: PuzzleStatus; puzzle?: Puzzle }> {
   try {
-    const response = await fetch(`puzzles/${date}.json`)
+    const response = await fetch(`puzzles/${date.slice(0, 7)}/${date}.json`)
     if (response.status === 404) return { status: 'missing' }
     if (!response.ok) return { status: 'error' }
     return { status: 'ready', puzzle: await response.json() }
@@ -241,8 +247,8 @@ buildKeyboard()
 document.addEventListener('keydown', handleKeydown)
 retryButton.addEventListener('click', load)
 for (const el of [keyboard, revealButton, header]) el.addEventListener('mousedown', event => event.preventDefault())
-header.querySelector('.help-button').addEventListener('click', () => helpPanel.showModal())
-header.querySelector('.stats-button').addEventListener('click', openStats)
+header.querySelector('.help-button')!.addEventListener('click', () => helpPanel.showModal())
+header.querySelector('.stats-button')!.addEventListener('click', openStats)
 if (!hasSeenHelp()) {
   markHelpSeen()
   helpPanel.showModal()

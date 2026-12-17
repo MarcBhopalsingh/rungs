@@ -2,25 +2,26 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   newGame, activeRungs, focusRung, type, backspace, submit, reveal, tiles, lives, outcome,
-} from '../public/game.js'
+} from '../src/game.ts'
+import type { GameState, WordRung } from '../src/game.ts'
 
 const puzzle = {
   words: ['SUN', 'FLOWER', 'POT', 'HOLE', 'PUNCH', 'LINE', 'DANCE'],
   accept: { 3: ['HELD'] },
 }
 
-function typeWord(state, letters) {
+function typeWord(state: GameState, letters: string) {
   return [...letters].reduce(type, state)
 }
 
-function guess(state, letters) {
+function guess(state: GameState, letters: string) {
   return submit(typeWord(state, letters))
 }
 
-function solveRungs(state, words) {
+function solveRungs(state: GameState, words: string[]) {
   return words.reduce((current, word) => {
     const index = current.words.indexOf(word)
-    return guess(focusRung(current, index), word.slice(current.rungs[index].revealed)).state
+    return guess(focusRung(current, index), word.slice((current.rungs[index] as WordRung).revealed)).state
   }, state)
 }
 
@@ -71,7 +72,7 @@ test('a wrong guess costs a life, reveals the next letter and clears the typing'
   const { state, result } = guess(newGame(puzzle), 'AAAAA')
   assert.equal(result, 'wrong')
   assert.equal(lives(state), 4)
-  assert.equal(state.rungs[1].revealed, 2)
+  assert.equal((state.rungs[1] as WordRung).revealed, 2)
   assert.equal(state.typed, '')
 })
 
@@ -80,7 +81,7 @@ test('repeating a wrong guess on the same rung is already tried and costs nothin
   const { state, result } = guess(wrong, 'AAAA')
   assert.equal(result, 'repeat')
   assert.equal(lives(state), 4)
-  assert.equal(state.rungs[1].revealed, 2)
+  assert.equal((state.rungs[1] as WordRung).revealed, 2)
 })
 
 test('revealing the last letter marks the rung given and moves on', () => {

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { EMPTY_STATS, recordWin, recordLoss, streakOn, winPercent } from '../public/stats.js'
+import { EMPTY_STATS, recordWin, recordLoss, streakOn, winPercent } from '../src/stats.ts'
 
 test('a first win counts the game, the mistakes and starts a streak', () => {
   const stats = recordWin(EMPTY_STATS, '2027-01-01', 2)

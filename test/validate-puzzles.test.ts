@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdir, readFile } from 'node:fs/promises'
-import { puzzleErrors, missingDates, reuseWarnings } from '../scripts/validate-puzzles.js'
+import { puzzleErrors, missingDates, reuseWarnings } from '../scripts/validate-puzzles.ts'
+import type { Puzzle } from '../src/game.ts'
 
 const valid = {
   date: '2027-01-01',
@@ -10,17 +11,17 @@ const valid = {
   accept: { 3: ['HELD'] },
 }
 
-function errorsWith(changes, filename = '2027-01-01.json') {
+function errorsWith(changes: Partial<Puzzle>, filename = '2027-01/2027-01-01.json') {
   return puzzleErrors(filename, { ...valid, ...changes })
 }
 
-function withWord(index, word) {
+function withWord(index: number, word: string) {
   return valid.words.map((current, i) => (i === index ? word : current))
 }
 
 test('passes the example puzzles', async () => {
   const dir = new URL('../public/puzzles/', import.meta.url)
-  for (const filename of await readdir(dir)) {
+  for (const filename of (await readdir(dir, { recursive: true })).filter(name => name.endsWith('.json'))) {
     const puzzle = JSON.parse(await readFile(new URL(filename, dir), 'utf8'))
     assert.deepEqual(puzzleErrors(filename, puzzle), [])
   }
@@ -46,8 +47,10 @@ test('fails a repeated word', () => {
   assert.match(errorsWith({ words: withWord(5, 'POT') }).join(), /words must not repeat/)
 })
 
-test('fails a filename that does not match the date', () => {
-  assert.deepEqual(errorsWith({}, '2027-01-02.json'), ['date "2027-01-01" does not match the filename'])
+test('fails a path that does not match the date', () => {
+  assert.deepEqual(errorsWith({}, '2027-01/2027-01-02.json'), ['date "2027-01-01" does not match the path'])
+  assert.deepEqual(errorsWith({}, '2027-01-01.json'), ['date "2027-01-01" does not match the path'])
+  assert.deepEqual(errorsWith({}, '2026-12/2027-01-01.json'), ['date "2027-01-01" does not match the path'])
 })
 
 test('fails accept alternates with the wrong length or first letter', () => {
@@ -62,7 +65,7 @@ test('lists every date missing from the range', () => {
 })
 
 test('warns when a hidden word comes back within 30 days', () => {
-  const puzzle = (date, hidden) => ({ date, words: ['TOP', ...hidden, 'END'] })
+  const puzzle = (date: string, hidden: string[]) => ({ date, words: ['TOP', ...hidden, 'END'] })
   const january = puzzle('2027-01-01', ['POT', 'B', 'C', 'D', 'E'])
   assert.deepEqual(reuseWarnings([puzzle('2027-01-31', ['POT', 'F', 'G', 'H', 'I']), january]), ['POT is hidden on 2027-01-31 and 2027-01-01'])
   assert.deepEqual(reuseWarnings([january, puzzle('2027-02-01', ['POT', 'F', 'G', 'H', 'I'])]), [])

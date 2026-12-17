@@ -1,6 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises'
-import { LAUNCH_DATE } from '../public/config.js'
-import { addDays, daysBetween, localDate } from '../public/dates.js'
+import { basename } from 'node:path'
+import { LAUNCH_DATE } from '../src/config.ts'
+import type { Puzzle } from '../src/game.ts'
+import { addDays, daysBetween, localDate } from '../src/dates.ts'
 
 const PUZZLE_DIR = new URL('../public/puzzles/', import.meta.url)
 const SCHEDULE_BUFFER_DAYS = 14
@@ -11,13 +13,17 @@ const HIDDEN_WORD_LENGTH = { min: 3, max: 7 }
 const LETTERS = /^[A-Z]+$/
 const HIDDEN_INDEX = /^[1-5]$/
 
-function compound(link) {
+export function puzzlePath(date: string) {
+  return `${String(date).slice(0, 7)}/${date}.json`
+}
+
+function compound(link: string) {
   return String(link).toLowerCase().replace(/[ -]/g, '')
 }
 
-export function puzzleErrors(filename, { date, words, links, accept = {} }) {
-  const errors = []
-  if (filename !== `${date}.json`) errors.push(`date "${date}" does not match the filename`)
+export function puzzleErrors(filename: string, { date, words, links, accept = {} }: Puzzle) {
+  const errors: string[] = []
+  if (filename !== puzzlePath(date)) errors.push(`date "${date}" does not match the path`)
   if (!Array.isArray(words) || words.length !== CHAIN_LENGTH) {
     errors.push(`words must be a list of ${CHAIN_LENGTH}`)
     return errors
@@ -45,7 +51,7 @@ export function puzzleErrors(filename, { date, words, links, accept = {} }) {
       errors.push(`accept "${index}" must map a hidden index 1 to 5 to a list of words`)
       continue
     }
-    const word = words[index]
+    const word = words[Number(index)]
     for (const alternate of alternates) {
       if (!LETTERS.test(alternate) || alternate.length !== word.length || alternate[0] !== word[0]) {
         errors.push(`accept "${alternate}" must be uppercase A to Z with the length and first letter of ${word}`)
@@ -55,17 +61,17 @@ export function puzzleErrors(filename, { date, words, links, accept = {} }) {
   return errors
 }
 
-export function missingDates(dates, from, to) {
-  const missing = []
+export function missingDates(dates: string[], from: string, to: string) {
+  const missing: string[] = []
   for (let date = from; date <= to; date = addDays(date, 1)) {
     if (!dates.includes(date)) missing.push(date)
   }
   return missing
 }
 
-export function reuseWarnings(puzzles) {
-  const lastHidden = new Map()
-  const warnings = []
+export function reuseWarnings(puzzles: Pick<Puzzle, 'date' | 'words'>[]) {
+  const lastHidden = new Map<string, string>()
+  const warnings: string[] = []
   for (const { date, words } of puzzles.toSorted((a, b) => a.date.localeCompare(b.date))) {
     for (const word of words.slice(1, -1)) {
       const previous = lastHidden.get(word)
@@ -79,9 +85,9 @@ export function reuseWarnings(puzzles) {
 }
 
 async function main() {
-  const filenames = (await readdir(PUZZLE_DIR)).filter(name => name.endsWith('.json'))
-  const errors = []
-  const puzzles = []
+  const filenames = (await readdir(PUZZLE_DIR, { recursive: true })).filter(name => name.endsWith('.json'))
+  const errors: string[] = []
+  const puzzles: Puzzle[] = []
   for (const filename of filenames) {
     try {
       const puzzle = JSON.parse(await readFile(new URL(filename, PUZZLE_DIR), 'utf8'))
@@ -89,12 +95,12 @@ async function main() {
       errors.push(...fileErrors.map(error => `${filename}: ${error}`))
       if (!fileErrors.length) puzzles.push(puzzle)
     } catch (error) {
-      errors.push(`${filename}: ${error.message}`)
+      errors.push(`${filename}: ${(error as Error).message}`)
     }
   }
 
   const lastRequired = addDays(localDate(new Date()), SCHEDULE_BUFFER_DAYS)
-  const dates = filenames.map(name => name.replace(/\.json$/, ''))
+  const dates = filenames.map(name => basename(name, '.json'))
   errors.push(...missingDates(dates, LAUNCH_DATE, lastRequired).map(date => `missing puzzle for ${date}`))
 
   reuseWarnings(puzzles).forEach(warning => console.warn(`warning: ${warning}`))

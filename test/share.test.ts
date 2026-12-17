@@ -1,18 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { newGame, type, submit, reveal, focusRung } from '../public/game.js'
-import { shareText, marksLabel } from '../public/share.js'
-import { SITE_URL } from '../public/config.js'
+import { newGame, type, submit, reveal, focusRung } from '../src/game.ts'
+import type { GameState, WordRung } from '../src/game.ts'
+import { shareText, marksLabel } from '../src/share.ts'
+import { SITE_URL } from '../src/config.ts'
 
 const puzzle = { words: ['SUN', 'FLOWER', 'POT', 'HOLE', 'PUNCH', 'LINE', 'DANCE'] }
 
-function guess(state, index, letters) {
+function guess(state: GameState, index: number, letters: string) {
   const focused = focusRung(state, index)
   return submit([...letters].reduce(type, focused)).state
 }
 
-function solve(state, index) {
-  return guess(state, index, state.words[index].slice(state.rungs[index].revealed))
+function solve(state: GameState, index: number) {
+  return guess(state, index, state.words[index].slice((state.rungs[index] as WordRung).revealed))
 }
 
 test('shares a perfect win with five hearts and all green', () => {

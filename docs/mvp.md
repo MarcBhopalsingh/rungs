@@ -72,7 +72,7 @@ Speed isn't scored. Thinking time doesn't cost anything.
 
 - **One puzzle per local calendar date, the same for everyone.** The client works out today's date (`YYYY-MM-DD`) from the device's local timezone, so the puzzle changes at **local midnight** like Wordle.
 - **Puzzle number** = days since `LAUNCH_DATE` + 1, so launch day is #1. `LAUNCH_DATE` is a config constant (assumption: early January 2027).
-- **Loading:** the client fetches `/puzzles/YYYY-MM-DD.json`. Puzzles are static files, so publishing a new day only means adding a file. No code changes are needed.
+- **Loading:** the client fetches `/puzzles/YYYY-MM/YYYY-MM-DD.json`. Puzzles are static files, so publishing a new day only means adding a file. No code changes are needed.
 - **Rollover while the page is open:** if the date changes during a session, the current game stays as it is. The countdown on the end screen reaches 0 and then shows "New puzzle ready", and tapping it loads the new day.
 - **Coming back the same day:** game state is saved to `localStorage` after every action. Reopening shows an in-progress game exactly as it was, and a finished game opens on the end screen.
 - **Stats** are stored locally (no accounts):
@@ -113,7 +113,7 @@ https://rungs.example
 
 ## 5. Puzzle data
 
-### Schema (one file per day: `public/puzzles/YYYY-MM-DD.json`)
+### Schema (one file per day: `public/puzzles/YYYY-MM/YYYY-MM-DD.json`)
 ```json
 {
   "date": "2027-01-01",
@@ -201,7 +201,7 @@ How `accept` works: none of the three examples needs it. If a play-tester finds 
 ## 7. Acceptance criteria (engineer)
 
 **Daily mechanic**
-1. On first load, the page fetches `/puzzles/<local date>.json` and shows the puzzle number worked out from `LAUNCH_DATE`.
+1. On first load, the page fetches `/puzzles/<local month>/<local date>.json` and shows the puzzle number worked out from `LAUNCH_DATE`.
 2. Setting the device clock to a different date shows that date's puzzle and number after a reload.
 3. If today's file returns a 404, the "No puzzle today" state appears instead of an error, and no stats change.
 4. If the fetch fails for a network reason, the error state offers a Retry button that refetches.
@@ -232,7 +232,7 @@ How `accept` works: none of the three examples needs it. If a play-tester finds 
 
 **Data**
 
-20. `validate-puzzles` fails on: a bad `links` match, a lowercase or non-letter character in a word, a length out of range, a duplicate word, a filename that doesn't match `date`, an `accept` alternate with the wrong length or first letter, and any missing date in the required range. It passes on the three example puzzles.
+20. `validate-puzzles` fails on: a bad `links` match, a lowercase or non-letter character in a word, a length out of range, a duplicate word, a path that doesn't match `date`, an `accept` alternate with the wrong length or first letter, and any missing date in the required range. It passes on the three example puzzles.
 
 ---
 

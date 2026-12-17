@@ -1,19 +1,21 @@
-import { LIVES, lives, outcome } from './game.js'
-import { NAME, SITE_URL } from './config.js'
+import { LIVES, isWordRung, lives, outcome, type GameState } from './game.ts'
+import { NAME, SITE_URL } from './config.ts'
 
-export const SQUARES = { perfect: '🟩', solved: '🟨', missed: '🟥' }
-const MARK_NAMES = { perfect: 'solved cleanly', solved: 'solved after mistakes', missed: 'missed' }
+type Mark = 'perfect' | 'solved' | 'missed'
 
-export function marks(state) {
+export const SQUARES: Record<Mark, string> = { perfect: '🟩', solved: '🟨', missed: '🟥' }
+const MARK_NAMES: Record<Mark, string> = { perfect: 'solved cleanly', solved: 'solved after mistakes', missed: 'missed' }
+
+export function marks(state: GameState) {
   return state.rungs
-    .filter(rung => rung.status !== 'end')
-    .map(rung => {
+    .filter(isWordRung)
+    .map((rung): Mark => {
       if (rung.status !== 'solved') return 'missed'
       return rung.revealed === 1 ? 'perfect' : 'solved'
     })
 }
 
-export function marksLabel(marks) {
+export function marksLabel(marks: Mark[]) {
   return Object.entries(MARK_NAMES)
     .map(([mark, name]) => [marks.filter(each => each === mark).length, name])
     .filter(([count]) => count)
@@ -21,13 +23,13 @@ export function marksLabel(marks) {
     .join(', ')
 }
 
-function hearts(state) {
+function hearts(state: GameState) {
   if (outcome(state) === 'lost') return '💔'
   const left = lives(state)
   return '❤️'.repeat(left) + '🤍'.repeat(LIVES - left)
 }
 
-export function shareText(state, number) {
+export function shareText(state: GameState, number: number) {
   const squares = marks(state).map(mark => SQUARES[mark]).join('')
   return `${NAME} #${number} ${hearts(state)}\n${squares}\n${SITE_URL}`
 }
