@@ -1,0 +1,6 @@
+{
+  "date": "2027-01-03",
+  "words": ["DOOR", "BELL", "HOP", "SCOTCH", "TAPE", "WORM", "HOLE"],
+  "links": ["doorbell", "bellhop", "hopscotch", "scotch tape", "tapeworm", "wormhole"],
+  "accept": {}
+}

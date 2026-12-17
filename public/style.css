@@ -1,0 +1,113 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 12px;
+}
+
+.chain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rung {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.rung[data-state="active"],
+.rung[data-state="focused"] {
+  cursor: pointer;
+}
+
+.rung[data-state="focused"] .tiles {
+  outline: 2px solid;
+  outline-offset: 2px;
+}
+
+.rung[data-state="hidden"] {
+  opacity: 0.5;
+}
+
+.link {
+  width: 2px;
+  height: 6px;
+  background: currentColor;
+}
+
+.tiles {
+  display: flex;
+  gap: 4px;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid;
+  font-weight: bold;
+}
+
+.lives {
+  display: flex;
+  gap: 6px;
+}
+
+.life::before {
+  content: "●";
+}
+
+.life[data-lost="true"]::before {
+  content: "○";
+}
+
+.message {
+  min-height: 1.5em;
+  margin: 0;
+}
+
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.key {
+  flex: 1;
+  max-width: 44px;
+  height: 48px;
+  padding: 0;
+}
+
+.key[data-key="Enter"],
+.key[data-key="Backspace"] {
+  max-width: 66px;
+  flex: 1.5;
+}
