@@ -108,10 +108,6 @@ function render() {
   const outcome = game.outcome(state)
   board.dataset.outcome = outcome
   revealButton.disabled = outcome !== 'playing'
-  keepDomFocusOnFocusedRung(outcome)
-}
-
-function keepDomFocusOnFocusedRung(outcome) {
   const focusIsOnBoard = document.activeElement === document.body || rungs.includes(document.activeElement)
   if (outcome === 'playing' && focusIsOnBoard) rungs[state.focus].focus()
 }
@@ -127,15 +123,9 @@ function animate(previous, result) {
   for (let i = game.lives(state); i < game.lives(previous); i++) pulse(lifeMarkers[i], 'just-lost')
   if (result === 'wrong') pulse(rungs[previous.focus], 'just-wrong')
   if (result === 'incomplete') pulse(rungs[state.focus], 'just-incomplete')
-  if (state.focus !== previous.focus && game.outcome(state) === 'playing') pulse(rungs[state.focus], 'just-focused')
-
   const outcome = game.outcome(state)
+  if (state.focus !== previous.focus && outcome === 'playing') pulse(rungs[state.focus], 'just-focused')
   if (outcome !== game.outcome(previous)) pulse(board, `just-${outcome}`)
-}
-
-function showMessage(result) {
-  const outcome = game.outcome(state)
-  message.textContent = MESSAGES[outcome] ?? MESSAGES[result] ?? ''
 }
 
 function update(next, result) {
@@ -145,7 +135,7 @@ function update(next, result) {
   state = next
   render()
   animate(previous, result)
-  showMessage(result)
+  message.textContent = MESSAGES[game.outcome(state)] ?? MESSAGES[result] ?? ''
 }
 
 function press(key) {

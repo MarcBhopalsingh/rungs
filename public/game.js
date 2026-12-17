@@ -13,12 +13,8 @@ export function newGame({ words, accept = {} }) {
   }
 }
 
-export function mistakes(state) {
-  return state.rungs.reduce((sum, rung) => sum + (rung.revealed ? rung.revealed - 1 : 0), 0)
-}
-
 export function lives(state) {
-  return LIVES - mistakes(state)
+  return state.rungs.reduce((left, rung) => left - (rung.revealed ? rung.revealed - 1 : 0), LIVES)
 }
 
 export function outcome(state) {
@@ -77,11 +73,7 @@ export function submit(state) {
   const answers = [word, ...(state.accept[state.focus] ?? [])]
   if (answers.includes(guess)) return { state: solve(state), result: 'right' }
 
-  return { state: revealNextLetter(state, guess), result: 'wrong' }
-}
-
-export function reveal(state) {
-  return revealNextLetter(state)
+  return { state: reveal(state, guess), result: 'wrong' }
 }
 
 function isHidden(rung) {
@@ -98,7 +90,7 @@ function solve(state) {
   return settle(next)
 }
 
-function revealNextLetter(state, wrongGuess) {
+export function reveal(state, wrongGuess) {
   const next = structuredClone(state)
   const rung = next.rungs[next.focus]
   rung.revealed += 1
