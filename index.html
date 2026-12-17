@@ -17,14 +17,14 @@
       <h1 class="title"><span class="name"></span> <span class="number"></span></h1>
       <button class="header-button stats-button" type="button" aria-label="Statistics" aria-haspopup="dialog"></button>
     </header>
-    <div class="lives" role="img" aria-label="5 lives left"></div>
+    <div class="lives" role="img" aria-label="5 hearts left"></div>
     <ol class="chain" aria-label="Chain" aria-busy="true"></ol>
     <div class="notice">
       <p class="notice-text" role="status"></p>
       <button class="retry" type="button">Retry</button>
     </div>
     <p class="message" role="status" aria-live="polite"></p>
-    <button class="reveal" type="button" disabled>Reveal letter <span class="cost">−1 life</span></button>
+    <button class="reveal" type="button" disabled>Reveal letter <span class="cost">costs a <span class="cost-heart" role="img" aria-label="heart"></span></span></button>
     <div class="keyboard"></div>
   </main>
   <dialog class="panel help" closedby="any" aria-labelledby="help-title">
@@ -33,7 +33,7 @@
     <ol class="rules">
       <li>Each word joins the next to make a compound word or phrase.</li>
       <li>Guess a hidden word next to one you know. You get its first letter and length.</li>
-      <li>A wrong guess or a revealed letter costs a life. Link the chain before your 5 lives run out.</li>
+      <li>A wrong guess or a revealed letter costs a heart. Link the chain before your 5 hearts run out.</li>
     </ol>
     <ol class="example" aria-label="Example: sun, flower, pot">
       <li class="example-word" data-state="end"><span>S</span><span>U</span><span>N</span></li>

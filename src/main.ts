@@ -15,7 +15,7 @@ const MESSAGES: Partial<Record<Outcome | SubmitResult, string>> = {
   incomplete: 'Not enough letters',
   repeat: 'Already tried',
   won: 'You won',
-  lost: 'Out of lives',
+  lost: 'Out of hearts',
 }
 const STATE_LABELS: Record<string, string> = { end: '', given: 'given by hints' }
 const NOTICES: Partial<Record<PuzzleStatus, string>> = {
@@ -151,7 +151,7 @@ function render() {
 
   const livesLeft = game.lives(state)
   lifeMarkers.forEach((life, i) => (life.dataset.lost = String(i >= livesLeft)))
-  livesBar.setAttribute('aria-label', `${livesLeft} ${livesLeft === 1 ? 'life' : 'lives'} left`)
+  livesBar.setAttribute('aria-label', `${livesLeft} ${livesLeft === 1 ? 'heart' : 'hearts'} left`)
 
   const outcome = game.outcome(state)
   board.dataset.outcome = outcome

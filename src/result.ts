@@ -46,7 +46,7 @@ function renderStats(container: HTMLElement, stats: Stats, date: string) {
 }
 
 function summary(state: GameState) {
-  if (outcome(state) === 'lost') return ['Chain snapped', 'Out of lives. Close this to see the answers.']
+  if (outcome(state) === 'lost') return ['Chain snapped', 'Out of hearts. Close this to see the answers.']
   const mistakes = LIVES - lives(state)
   if (!mistakes) return ['Perfect chain', 'No mistakes']
   return ['Chain complete', `${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'}`]

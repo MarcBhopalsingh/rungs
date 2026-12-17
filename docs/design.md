@@ -44,7 +44,7 @@ Mobile-first; fits 375×667 with no scroll. The column is at most 500px wide and
 |---|---|---|
 | `end` | ink tiles, light letters | the anchors at both ends |
 | `hidden` | dashed `--line` tiles, muted first letter | dashed |
-| `active` | paper tiles, ink border, clue letter in `--clue` | solid border, hover lift |
+| `active` | paper tiles, ink border, lift shadow, clue letter in `--clue` | hollow ▷ marker left in `--muted`; rises 2px on hover |
 | `focused` | as active plus 3px border, lift shadow, raised 2px | ▶ marker left, blinking underline caret in the next blank |
 | `solved` | green tiles, white letters | ✓ right |
 | `given` | yellow tiles | "HINT" right |
@@ -52,7 +52,7 @@ Mobile-first; fits 375×667 with no scroll. The column is at most 500px wide and
 
 Tile states: `revealed` in an open rung uses `--clue`; `typed` and `empty` are paper. Rails (`.link`): `data-connected="false"` shows grey stubs with a gap, `true` shows solid green rails.
 
-Status markers sit outside the tiles (`.tiles::before` and `::after`), so they never change a word's width.
+Every playable rung looks pressable at rest, so a player stuck at one end can see the other end is open too. Status markers sit outside the tiles (`.tiles::before` and `::after`), so they never change a word's width.
 
 ## Header
 
@@ -78,7 +78,7 @@ Status markers sit outside the tiles (`.tiles::before` and `::after`), so they n
 
 - Keys and the Reveal button share one style: paper, 2px ink border, lift shadow; pressing drops them 3px.
 - Enter is ink-filled (the primary action).
-- Reveal letter is a pill with a red "−1 life" tag, so the cost is part of the control.
+- Reveal letter is a pill with a "costs a ♥" tag (`.cost`: a `--bg` pill, 13px, with the header's heart drawn in `--life` by `.cost-heart`, muted when disabled), so the cost is part of the control and reads as a price, not an error. The heart has `role="img"` and `aria-label="heart"`.
 - When the game ends, the keyboard fades to 40% and stops taking clicks, and Reveal shows as disabled.
 - Focus ring: one rule for everything, 3px ink outline, 2px offset, on `:focus-visible`, plus `z-index: 1` so a key's ring sits above its neighbours. Header buttons, Reveal, keys, Retry, ×, Share and Next all use it. Rungs don't get the ring: the focused-rung style (3px border, lift, ▶) is the indicator and DOM focus always follows it, so a ring would only double it up while typing.
 
@@ -121,7 +121,7 @@ All three dialogs are `dialog.panel` and share one look, written on `.panel`:
 
 `dialog.panel.result[data-outcome]`, opened with `showModal()` after `.game.just-won` / `.game.just-lost` ends. About 550px tall.
 
-- Headline: 30px/900, green on a win, red on a loss (the words differ too). Detail: 16px/700 `--muted`. Loss copy is "Out of lives. Close this to see the answers." so the way back to the chain is named.
+- Headline: 30px/900, green on a win, red on a loss (the words differ too). Detail: 16px/700 `--muted`. Loss copy is "Out of hearts. Close this to see the answers." so the way back to the chain is named.
 - Squares: the share row's emoji as-is at 28px, 4px apart. They aren't redrawn in the palette on purpose: in the game yellow means "the game gave you this word", in the share text 🟨 means "solved after a mistake", so the card shows exactly what gets shared rather than reusing tile colours with a different meaning.
 - Share: ink pill, 48px tall, up to 260px wide (the primary action, like Enter and Retry).
 - Toast ("Copied"): a green pill exactly the size of Share laid over it (negative top margin of one row plus the gap), with a ✓, so the button itself appears to turn into the confirmation. No layout shift.

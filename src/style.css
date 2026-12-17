@@ -338,9 +338,19 @@ button:enabled:active {
   background: var(--clue);
 }
 
+.rung[data-state="active"] .tile {
+  box-shadow: var(--lift);
+}
+
+.rung[data-state="active"] .tiles::before {
+  content: "\25B7\FE0E";
+  color: var(--muted);
+  font-size: calc(var(--tile) * 0.45);
+}
+
 @media (hover: hover) {
-  .rung[data-state="active"]:hover .tile {
-    box-shadow: var(--lift);
+  .rung[data-state="active"]:hover .tiles {
+    translate: 0 -2px;
   }
 }
 
@@ -507,11 +517,20 @@ button:enabled:active {
 }
 
 .cost {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: var(--red);
-  color: var(--paper);
+  background: var(--bg);
   font-size: 13px;
+}
+
+.cost-heart {
+  width: 16px;
+  height: 16px;
+  background: var(--life);
+  mask: var(--heart) center / contain no-repeat;
 }
 
 .retry {
@@ -531,9 +550,8 @@ button:enabled:active {
   cursor: default;
 }
 
-.reveal:disabled .cost {
-  background: var(--line);
-  color: var(--ink);
+.reveal:disabled .cost-heart {
+  background: var(--muted);
 }
 
 .keyboard {
