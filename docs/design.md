@@ -51,6 +51,22 @@ Tile states: `revealed` in an open rung uses `--clue`; `typed` and `empty` are p
 
 Status markers sit outside the tiles (`.tiles::before` and `::after`), so they never change a word's width.
 
+## Header
+
+`RUNGS` is centred on its own; the puzzle number (`.number`, e.g. `#2`) hangs off its right edge (absolutely positioned, 18px, `--muted`), so the title never nudges sideways when the number arrives. F4's buttons go either side of the header.
+
+## Loading, no puzzle, error
+
+`.game[data-puzzle]` drives these.
+
+- `loading`: the skeleton is 7 `hidden` rungs of 5 empty dashed tiles with unconnected rails, at the real tile size, so the rows don't move when the puzzle arrives (only rung widths change, and rungs are centred). A slow wave runs down the ladder: each rung's tiles fade to 35% and back over 1.6s, 120ms apart. Lives show as full.
+- `missing` and `error`: the chain is replaced by `.notice`, centred in the chain area: a small drawing in the chain's own language, then one line of 18px/800 ink text (max 22ch, balanced).
+  - Missing: three ink anchor tiles with a dashed, unjoined rung dangling beneath on grey stubs, swaying gently (±3°, 3.2s) as if still on the anvil.
+  - Error: the same rung in red, snapped and hanging crooked (9°), with one shake when it appears. Retry sits below: an ink pill (the primary action, like Enter), 42px tall, press drops 3px.
+  - Lives are `visibility: hidden` (there is no game to lose), keeping their space so nothing jumps on Retry.
+- The keyboard is faded and inert, and Reveal disabled, whenever `data-puzzle` isn't `ready`.
+- The drawings are SVG data URIs in `--anchor`, `--unforged` and `--snapped`, with the palette hexes inlined; update them if the palette changes.
+
 ## Controls
 
 - Keys and the Reveal button share one style: paper, 2px ink border, lift shadow; pressing drops them 3px.
@@ -68,10 +84,9 @@ Animations hang off the `just-*` classes main.js adds and removes on `animatione
 - Not enough letters: small nudge. Focus switch: small hop.
 - Win: `.game.just-won` lasts 1.2s; every rung bounces and every rail pulses top to bottom (110ms stagger, done by ~1s). Show the result card after it ends.
 - Loss: `.game.just-lost` lasts 1.2s; unsolved rungs flip in and sink into place top to bottom.
-- `prefers-reduced-motion`: every animation runs at 1ms with no delay, so the classes still clear.
+- `prefers-reduced-motion`: every animation runs at 1ms with no delay and once only, so the classes still clear and the loading wave and the sway stand still.
 
 ## For later features
 
-- F2 loading: render the skeleton as 7 `hidden` rungs (dashed tiles) with unconnected rails at the real tile size, so nothing shifts. No puzzle and error: one line in the message style centred in the chain area; Retry uses the key/Reveal button style.
 - F3 result card: paper panel, 2px ink border, 12px radius, lift shadow; share squares at 28px; Share is the ink primary button. Wait for `.game.just-won` / `.game.just-lost` to end before showing it. Toast: ink pill, light text.
-- F4 overlays: same panel as the result card over `--bg` at 85% opacity. Header buttons (? and stats) are 36px round paper buttons with the lift shadow, either side of the title.
+- F4 overlays: same panel as the result card over `--bg` at 85% opacity. Header buttons (? and stats) are 36px round paper buttons with the lift shadow, either side of the title: make `.header` a `1fr auto 1fr` grid with the buttons at `justify-self: start` / `end`, and leave room on the right for the hanging `#number` (up to `#365`, about 50px). The stats button must stay live in the `missing` state.

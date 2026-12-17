@@ -24,6 +24,9 @@
   --lift: 0 3px 0 var(--ink);
 
   --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.7 1.2 5.4 3.1 1.7-1.9 3.2-3.1 5.4-3.1 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E");
+  --anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 44' fill='%23111314'%3E%3Crect width='44' height='44' rx='7'/%3E%3Crect x='49' width='44' height='44' rx='7'/%3E%3Crect x='98' width='44' height='44' rx='7'/%3E%3C/svg%3E");
+  --unforged: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 58'%3E%3Cpath d='M60 0h4v4h-4zM78 0h4v4h-4zM60 10h4v4h-4zM78 10h4v4h-4z' fill='%23b8b5a3'/%3E%3Cg fill='none' stroke='%23b8b5a3' stroke-width='2' stroke-dasharray='6 4'%3E%3Crect x='1' y='15' width='42' height='42' rx='6'/%3E%3Crect x='50' y='15' width='42' height='42' rx='6'/%3E%3Crect x='99' y='15' width='42' height='42' rx='6'/%3E%3C/g%3E%3C/svg%3E");
+  --snapped: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 58'%3E%3Cpath d='M60 0h4v4h-4zM78 0h4v4h-4zM60 10h4v4h-4zM78 10h4v4h-4z' fill='%23cc1236'/%3E%3Cg fill='none' stroke='%23cc1236' stroke-width='2' stroke-dasharray='6 4'%3E%3Crect x='1' y='15' width='42' height='42' rx='6'/%3E%3Crect x='50' y='15' width='42' height='42' rx='6'/%3E%3Crect x='99' y='15' width='42' height='42' rx='6'/%3E%3C/g%3E%3C/svg%3E");
   --heart-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 19.6s-6.7-4.1-8.6-8.2C2.2 8.6 3.8 5.7 6.6 5.7c1.9 0 3.2 1.1 5.4 3.6 2.2-2.5 3.5-3.6 5.4-3.6 2.8 0 4.4 2.9 3.2 5.7-1.9 4.1-8.6 8.2-8.6 8.2z' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
@@ -71,12 +74,24 @@ button {
 }
 
 .title {
+  position: relative;
+  display: inline-block;
   margin: 0;
   padding-bottom: 4px;
   font-size: 28px;
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.number {
+  position: absolute;
+  left: 100%;
+  margin-left: 0.3em;
+  color: var(--muted);
+  font-size: 18px;
+  letter-spacing: 0;
+  line-height: 42px;
 }
 
 /* Lives */
@@ -307,7 +322,20 @@ button {
   color: var(--red);
 }
 
-/* Loading, no puzzle and error */
+/* Loading: a calm wave runs down the skeleton ladder */
+
+.game[data-puzzle="loading"] .tiles {
+  animation: breathe 1600ms ease-in-out infinite;
+}
+
+.game[data-puzzle="loading"] .rung:nth-child(2) .tiles { animation-delay: 120ms; }
+.game[data-puzzle="loading"] .rung:nth-child(3) .tiles { animation-delay: 240ms; }
+.game[data-puzzle="loading"] .rung:nth-child(4) .tiles { animation-delay: 360ms; }
+.game[data-puzzle="loading"] .rung:nth-child(5) .tiles { animation-delay: 480ms; }
+.game[data-puzzle="loading"] .rung:nth-child(6) .tiles { animation-delay: 600ms; }
+.game[data-puzzle="loading"] .rung:nth-child(7) .tiles { animation-delay: 720ms; }
+
+/* No puzzle and error: a one-rung ladder that isn't joined yet */
 
 .notice,
 .retry {
@@ -319,6 +347,11 @@ button {
   display: none;
 }
 
+.game[data-puzzle="missing"] .lives,
+.game[data-puzzle="error"] .lives {
+  visibility: hidden;
+}
+
 .game[data-puzzle="missing"] .notice,
 .game[data-puzzle="error"] .notice {
   display: flex;
@@ -327,6 +360,46 @@ button {
   align-items: center;
   justify-content: center;
   text-align: center;
+}
+
+.notice::before,
+.notice::after {
+  content: "";
+  width: calc(var(--tile) * 142 / 44);
+  background: var(--anchor) center / contain no-repeat;
+}
+
+.notice::before {
+  order: -2;
+  height: var(--tile);
+}
+
+.notice::after {
+  order: -1;
+  height: calc(var(--tile) * 58 / 44);
+  background-image: var(--unforged);
+  transform-origin: 50% 0;
+  animation: sway 3200ms ease-in-out infinite;
+}
+
+.game[data-puzzle="error"] .notice::after {
+  background-image: var(--snapped);
+  transform-origin: 0 0;
+  rotate: 9deg;
+  animation: shake 360ms ease-in-out;
+}
+
+.notice-text {
+  max-width: 22ch;
+  margin: 24px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.retry {
+  margin-top: 16px;
 }
 
 .game[data-puzzle="error"] .retry {
@@ -351,7 +424,8 @@ button {
 }
 
 .reveal,
-.key {
+.key,
+.retry {
   border: 2px solid var(--ink);
   background: var(--paper);
   box-shadow: var(--lift);
@@ -361,7 +435,8 @@ button {
 }
 
 .reveal:active,
-.key:active {
+.key:active,
+.retry:active {
   translate: 0 3px;
   box-shadow: none;
 }
@@ -382,6 +457,15 @@ button {
   background: var(--red);
   color: var(--paper);
   font-size: 13px;
+}
+
+.retry {
+  height: 42px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 16px;
 }
 
 .reveal:disabled {
@@ -575,6 +659,15 @@ button {
   0% { opacity: 1; transform: scale(1.25); }
   25% { opacity: 1; transform: scale(1.25) rotate(-12deg); }
   100% { opacity: 0; transform: translateY(18px) rotate(20deg) scale(0.6); }
+}
+
+@keyframes breathe {
+  50% { opacity: 0.35; }
+}
+
+@keyframes sway {
+  25% { rotate: 3deg; }
+  75% { rotate: -3deg; }
 }
 
 @keyframes caret {
