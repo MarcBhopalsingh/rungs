@@ -26,6 +26,7 @@
   --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.7 1.2 5.4 3.1 1.7-1.9 3.2-3.1 5.4-3.1 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E");
   --anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 44' fill='%23111314'%3E%3Crect width='44' height='44' rx='7'/%3E%3Crect x='49' width='44' height='44' rx='7'/%3E%3Crect x='98' width='44' height='44' rx='7'/%3E%3C/svg%3E");
   --unforged: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 142 58'%3E%3Cpath d='M60 0h4v4h-4zM78 0h4v4h-4zM60 10h4v4h-4zM78 10h4v4h-4z' fill='%23b8b5a3'/%3E%3Cg fill='none' stroke='%23b8b5a3' stroke-width='2' stroke-dasharray='6 4'%3E%3Crect x='1' y='15' width='42' height='42' rx='6'/%3E%3Crect x='50' y='15' width='42' height='42' rx='6'/%3E%3Crect x='99' y='15' width='42' height='42' rx='6'/%3E%3C/g%3E%3C/svg%3E");
+  --bars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Crect x='1' y='9' width='4.5' height='8' rx='1.5'/%3E%3Crect x='6.75' y='1' width='4.5' height='16' rx='1.5'/%3E%3Crect x='12.5' y='5' width='4.5' height='12' rx='1.5'/%3E%3C/svg%3E");
   --heart-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 19.6s-6.7-4.1-8.6-8.2C2.2 8.6 3.8 5.7 6.6 5.7c1.9 0 3.2 1.1 5.4 3.6 2.2-2.5 3.5-3.6 5.4-3.6 2.8 0 4.4 2.9 3.2 5.7-1.9 4.1-8.6 8.2-8.6 8.2z' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
@@ -50,6 +51,7 @@ button {
 }
 
 :focus-visible {
+  z-index: 1;
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
@@ -76,16 +78,41 @@ button {
 }
 
 .header-button {
+  margin-bottom: 6px;
+}
+
+.header-button,
+.close {
+  display: grid;
+  place-items: center;
   width: 36px;
   height: 36px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .help-button {
   justify-self: start;
+  font-size: 20px;
 }
 
 .stats-button {
   justify-self: end;
+}
+
+.stats-button::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: var(--ink);
+  mask: var(--bars) center / contain no-repeat;
 }
 
 .title {
@@ -541,10 +568,9 @@ button {
   pointer-events: none;
 }
 
-/* Result card */
+/* Panels: how to play, stats, result card */
 
-.result {
-  --row: 48px;
+.panel {
   --stack: 14px;
   width: min(100% - 24px, 380px);
   padding: 22px 20px 20px;
@@ -556,14 +582,14 @@ button {
   text-align: center;
 }
 
-.result[open] {
+.panel[open] {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--stack);
 }
 
-.result::backdrop {
+.panel::backdrop {
   background: rgb(255 253 224 / 85%);
 }
 
@@ -571,19 +597,134 @@ button {
   position: absolute;
   top: 10px;
   right: 10px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0 0 2px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--paper);
-  box-shadow: var(--lift);
+  padding-bottom: 2px;
   font-size: 24px;
   font-weight: 800;
+}
+
+.panel-title {
+  margin: -20px 40px 0;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+/* How to play */
+
+.rules {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+  text-align: left;
+}
+
+.rules li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  counter-increment: rule;
+}
+
+.rules li::before {
+  content: counter(rule);
+  display: grid;
+  place-items: center;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.example {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.example-word {
+  position: relative;
+  display: flex;
+  gap: 3px;
+}
+
+.example-word span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 800;
   line-height: 1;
-  cursor: pointer;
+}
+
+.example-word[data-state="solved"] span {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--paper);
+}
+
+.example-word[data-state="solved"]::after {
+  content: "\2713";
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.example-word + .example-word::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 14px;
+  height: 10px;
+  translate: -50% 0;
+  border-inline: 3px solid var(--green);
+}
+
+.example-caption {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* Stats overlay */
+
+.stats-empty {
+  margin: 0;
+  padding: 10px 14px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+/* Result card */
+
+.result {
+  --row: 48px;
 }
 
 .result-headline {
@@ -658,6 +799,14 @@ button {
   content: "\2713";
 }
 
+.toast[data-failed] {
+  background: var(--red);
+}
+
+.toast[data-failed]::before {
+  content: "\2715";
+}
+
 .next {
   height: 42px;
   background: var(--paper);
@@ -675,6 +824,7 @@ button {
   cursor: default;
 }
 
+.header-button:active,
 .close:active,
 .share:active,
 .next:enabled:active {
@@ -865,6 +1015,29 @@ button {
   animation: pop-in-toast 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
+.toast[data-failed]:not([hidden]) {
+  animation: shake 360ms ease-in-out;
+}
+
+.help[open] .example-word[data-state="solved"] span {
+  --from: var(--paper);
+  animation: pop-in 300ms 500ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+.help[open] .example-word[data-state="solved"] span:nth-child(2) { animation-delay: 545ms; }
+.help[open] .example-word[data-state="solved"] span:nth-child(3) { animation-delay: 590ms; }
+.help[open] .example-word[data-state="solved"] span:nth-child(4) { animation-delay: 635ms; }
+.help[open] .example-word[data-state="solved"] span:nth-child(5) { animation-delay: 680ms; }
+.help[open] .example-word[data-state="solved"] span:nth-child(6) { animation-delay: 725ms; }
+
+.help[open] .example-word + .example-word::before {
+  animation: snap 360ms 850ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+.help[open] .example-word[data-state="solved"]::after {
+  animation: pop-square 320ms 950ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
 @keyframes hold {
   to { opacity: 1; }
 }
@@ -904,6 +1077,10 @@ button {
 
 @keyframes connect {
   0% { height: 30%; border-color: var(--line); }
+}
+
+@keyframes snap {
+  0% { scale: 1 0.3; border-color: var(--line); }
 }
 
 @keyframes bounce {

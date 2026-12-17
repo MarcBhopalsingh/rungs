@@ -53,7 +53,11 @@ Status markers sit outside the tiles (`.tiles::before` and `::after`), so they n
 
 ## Header
 
-`RUNGS` is centred on its own; the puzzle number (`.number`, e.g. `#2`) hangs off its right edge (absolutely positioned, 18px, `--muted`), so the title never nudges sideways when the number arrives. F4's buttons go either side of the header.
+`.header` is a `1fr auto 1fr` grid: help (`?`) at `justify-self: start`, `RUNGS` centred, stats at `end`. The puzzle number (`.number`, e.g. `#2`) hangs off the title's right edge (absolutely positioned, 18px, `--muted`), so the title never nudges sideways when the number arrives; the side columns leave room for it up to `#365`.
+
+- `.header-button`: 36px round paper buttons with a 2px ink border and the lift, the same object as the panels' × (one rule styles both). 6px below them so the lift clears the header rule.
+- Help is a 20px/900 `?`. Stats is a three-bar chart drawn in CSS (`--bars`, an SVG mask filled with `--ink`, 18px).
+- The stats button stays live in every `data-puzzle` state. After a finished game it reopens the result card (with Share) rather than the bare stats overlay.
 
 ## Loading, no puzzle, error
 
@@ -73,7 +77,7 @@ Status markers sit outside the tiles (`.tiles::before` and `::after`), so they n
 - Enter is ink-filled (the primary action).
 - Reveal letter is a pill with a red "−1 life" tag, so the cost is part of the control.
 - When the game ends, the keyboard fades to 40% and stops taking clicks, and Reveal shows as disabled.
-- Focus ring: 3px ink outline, 2px offset, on `:focus-visible`. Rungs don't get the ring: the focused-rung style is the indicator and DOM focus always follows it.
+- Focus ring: one rule for everything, 3px ink outline, 2px offset, on `:focus-visible`, plus `z-index: 1` so a key's ring sits above its neighbours. Header buttons, Reveal, keys, Retry, ×, Share and Next all use it. Rungs don't get the ring: the focused-rung style (3px border, lift, ▶) is the indicator and DOM focus always follows it, so a ring would only double it up while typing.
 
 ## Motion
 
@@ -86,20 +90,42 @@ Animations hang off the `just-*` classes main.js adds and removes on `animatione
 - Loss: `.game.just-lost` lasts 1.2s; unsolved rungs flip in and sink into place top to bottom.
 - `prefers-reduced-motion`: every animation runs at 1ms with no delay and once only, so the classes still clear and the loading wave and the sway stand still.
 
-## Result card
+## Panels
 
-`dialog.result[data-outcome]`, opened with `showModal()` after `.game.just-won` / `.game.just-lost` ends.
+All three dialogs are `dialog.panel` and share one look, written on `.panel`:
 
-- Panel: paper, 2px ink border, 12px radius, a deeper 6px ink drop (`0 6px 0`) so it reads as the top piece of the stack. Width `min(100% - 24px, 380px)`, centred by the UA. Contents are one centred column, 14px apart (`--stack`). About 550px tall, so it fits 375×667 with no scroll.
+- Paper, 2px ink border, 12px radius, a deeper 6px ink drop (`0 6px 0`) so it reads as the top piece of the stack. Width `min(100% - 24px, 380px)`, centred by the UA. Contents are one centred column, 14px apart (`--stack`). Each fits 375×667 with no scroll.
 - Backdrop: `--bg` at 85%.
-- Close: 36px round paper button with the lift, top right. Closes by ×, Esc, or a click on the backdrop (`closedby="any"`; browsers without it still have × and Esc).
+- Close: the 36px round × (same rule as the header buttons), top right. Closes by ×, Esc, or a click on the backdrop (`closedby="any"`; browsers without it still have × and Esc).
+- `.panel-title` (help and stats): 24px/900, sitting level with the × (negative top margin cancels the empty `form` row), 40px side margins so it never runs under it.
+
+### How to play
+
+`dialog.panel.help`. Opens by itself on the first visit.
+
+- `.rules`: three left-aligned rules, 16px/600, 1.35 line height. Each is numbered in a 26px ink tile with light figures, a small cousin of the end-word anchors.
+- `.example`: the real ladder in miniature. Each `.example-word` holds one `span` per letter (26px tiles, 3px apart, 15px/800): SUN and POT are ink anchors, FLOWER is green with a ✓, and the pairs are joined by short solid green rails (14px wide, 10px tall, 3px rails).
+- The moment: 500ms after the panel opens, FLOWER's tiles pop from paper to green left to right (45ms apart), the rails snap shut (grey and squashed to green, with an overshoot) and the ✓ pops in. It is the same beat as a right guess, so the first thing a new player sees is what winning a rung feels like.
+- `.example-caption`: 15px/800 `--muted`, "SUNFLOWER and FLOWERPOT", naming the two compounds the picture shows.
+
+### Stats overlay
+
+`dialog.panel.stats-panel`: the title, then `.stats-empty` (only when nothing has been played), then the `.stats` block with zeros.
+
+- `.stats-empty`: 16px/800 ink in a dashed `--line` box, 7px radius. Dashed means "not yet", as with hidden rungs and the waiting Next button.
+
+### Result card
+
+`dialog.panel.result[data-outcome]`, opened with `showModal()` after `.game.just-won` / `.game.just-lost` ends. About 550px tall.
+
 - Headline: 30px/900, green on a win, red on a loss (the words differ too). Detail: 16px/700 `--muted`. Loss copy is "Out of lives. Close this to see the answers." so the way back to the chain is named.
 - Squares: the share row's emoji as-is at 28px, 4px apart. They aren't redrawn in the palette on purpose: in the game yellow means "the game gave you this word", in the share text 🟨 means "solved after a mistake", so the card shows exactly what gets shared rather than reusing tile colours with a different meaning.
 - Share: ink pill, 48px tall, up to 260px wide (the primary action, like Enter and Retry).
 - Toast ("Copied"): a green pill exactly the size of Share laid over it (negative top margin of one row plus the gap), with a ✓, so the button itself appears to turn into the confirmation. No layout shift.
+- Failed toast (`.toast[data-failed]`, "Couldn't copy"): the same pill in red with a ✕, and it shakes like a wrong guess instead of popping. White on red 5.7:1.
 - Next: 42px pill. While counting down it is disabled: dashed `--line` border, `--muted` tabular figures (dashed means "not yet", as with hidden rungs). When the puzzle is ready it becomes a paper button with the lift.
 
-### Card moments
+#### Card moments
 
 - Win: backdrop fades in (240ms); the card springs up from 40px below at 85% scale with an overshoot (480ms); the squares pop in one by one (70ms apart from 260ms), like the tiles did.
 - Loss: card and backdrop wait 700ms, then settle in over 600ms (fade, 16px rise, no bounce), so the revealed answers stay on screen for a beat first. This also plays when a finished loss is reloaded.
@@ -115,8 +141,3 @@ Animations hang off the `just-*` classes main.js adds and removes on `animatione
 - Today's bucket (`.bar[data-today]`, set by `showResult`) is green on a win or red on a loss, plus a 2px ink drop so it isn't marked by colour alone. The stats overlay doesn't set it.
 
 Contrast on paper: ink 18.6:1, muted 5.0:1, green 5.8:1, red 5.7:1; white on muted bars 5.0:1, on green 5.8:1, on red 5.7:1.
-
-## For later features
-
-- F4 overlays: same panel as the result card (paper, 2px ink border, 12px radius, `0 6px 0` ink drop, same × close) over `--bg` at 85% opacity. Header buttons (? and stats) are 36px round paper buttons with the lift shadow, either side of the title: make `.header` a `1fr auto 1fr` grid with the buttons at `justify-self: start` / `end`, and leave room on the right for the hanging `#number` (up to `#365`, about 50px). The stats button must stay live in the `missing` state.
-- Once a finished game's card is closed, the header stats button is the way back to it: after a finished game it should reopen the result card (with Share), not a bare stats overlay.
