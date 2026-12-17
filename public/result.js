@@ -44,7 +44,7 @@ export function renderStats(container, stats, date) {
 }
 
 function summary(state) {
-  if (outcome(state) === 'lost') return ['Chain snapped', 'Out of lives']
+  if (outcome(state) === 'lost') return ['Chain snapped', 'Out of lives. Close this to see the answers.']
   const mistakes = LIVES - lives(state)
   if (!mistakes) return ['Perfect chain', 'No mistakes']
   return ['Chain complete', `${mistakes} ${mistakes === 1 ? 'mistake' : 'mistakes'}`]
@@ -71,6 +71,8 @@ export function showResult(state, date) {
   dialog.dataset.outcome = outcome(state)
   squares.replaceChildren(...marks(state).map(square))
   renderStats(statsBlock, loadStats(), date)
+  const bucket = outcome(state) === 'lost' ? 'lost' : LIVES - lives(state)
+  statsBlock.querySelector(`[data-bucket="${bucket}"]`).dataset.today = ''
   text = shareText(state, puzzleNumber(date))
   tick(date)
   clearInterval(countdown)

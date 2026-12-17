@@ -86,7 +86,37 @@ Animations hang off the `just-*` classes main.js adds and removes on `animatione
 - Loss: `.game.just-lost` lasts 1.2s; unsolved rungs flip in and sink into place top to bottom.
 - `prefers-reduced-motion`: every animation runs at 1ms with no delay and once only, so the classes still clear and the loading wave and the sway stand still.
 
+## Result card
+
+`dialog.result[data-outcome]`, opened with `showModal()` after `.game.just-won` / `.game.just-lost` ends.
+
+- Panel: paper, 2px ink border, 12px radius, a deeper 6px ink drop (`0 6px 0`) so it reads as the top piece of the stack. Width `min(100% - 24px, 380px)`, centred by the UA. Contents are one centred column, 14px apart (`--stack`). About 550px tall, so it fits 375×667 with no scroll.
+- Backdrop: `--bg` at 85%.
+- Close: 36px round paper button with the lift, top right. Closes by ×, Esc, or a click on the backdrop (`closedby="any"`; browsers without it still have × and Esc).
+- Headline: 30px/900, green on a win, red on a loss (the words differ too). Detail: 16px/700 `--muted`. Loss copy is "Out of lives. Close this to see the answers." so the way back to the chain is named.
+- Squares: the share row's emoji as-is at 28px, 4px apart. They aren't redrawn in the palette on purpose: in the game yellow means "the game gave you this word", in the share text 🟨 means "solved after a mistake", so the card shows exactly what gets shared rather than reusing tile colours with a different meaning.
+- Share: ink pill, 48px tall, up to 260px wide (the primary action, like Enter and Retry).
+- Toast ("Copied"): a green pill exactly the size of Share laid over it (negative top margin of one row plus the gap), with a ✓, so the button itself appears to turn into the confirmation. No layout shift.
+- Next: 42px pill. While counting down it is disabled: dashed `--line` border, `--muted` tabular figures (dashed means "not yet", as with hidden rungs). When the puzzle is ready it becomes a paper button with the lift.
+
+### Card moments
+
+- Win: backdrop fades in (240ms); the card springs up from 40px below at 85% scale with an overshoot (480ms); the squares pop in one by one (70ms apart from 260ms), like the tiles did.
+- Loss: card and backdrop wait 700ms, then settle in over 600ms (fade, 16px rise, no bounce), so the revealed answers stay on screen for a beat first. This also plays when a finished loss is reloaded.
+- Reduced motion: the global rule makes all of it instant.
+
+## Stats block
+
+`.stats` stands on its own (the result card and F4's stats overlay both use it).
+
+- Numbers: a 4-column grid, value 28px/900 tabular above the label (12px/800 uppercase, 0.04em tracking, `--muted`). The `dt` comes first in the markup and is flipped visually with `column-reverse`.
+- "Mistakes" title in the same label style.
+- Distribution: rows of a 20px label column and a bar. Bars are `--muted` with white right-aligned counts (5.0:1), 4px radius, at least 28px wide so a 0 still shows; width is `--fraction` of the row. The lost row's label is a red ✕.
+- Today's bucket (`.bar[data-today]`, set by `showResult`) is green on a win or red on a loss, plus a 2px ink drop so it isn't marked by colour alone. The stats overlay doesn't set it.
+
+Contrast on paper: ink 18.6:1, muted 5.0:1, green 5.8:1, red 5.7:1; white on muted bars 5.0:1, on green 5.8:1, on red 5.7:1.
+
 ## For later features
 
-- F3 result card: paper panel, 2px ink border, 12px radius, lift shadow; share squares at 28px; Share is the ink primary button. Wait for `.game.just-won` / `.game.just-lost` to end before showing it. Toast: ink pill, light text.
-- F4 overlays: same panel as the result card over `--bg` at 85% opacity. Header buttons (? and stats) are 36px round paper buttons with the lift shadow, either side of the title: make `.header` a `1fr auto 1fr` grid with the buttons at `justify-self: start` / `end`, and leave room on the right for the hanging `#number` (up to `#365`, about 50px). The stats button must stay live in the `missing` state.
+- F4 overlays: same panel as the result card (paper, 2px ink border, 12px radius, `0 6px 0` ink drop, same × close) over `--bg` at 85% opacity. Header buttons (? and stats) are 36px round paper buttons with the lift shadow, either side of the title: make `.header` a `1fr auto 1fr` grid with the buttons at `justify-self: start` / `end`, and leave room on the right for the hanging `#number` (up to `#365`, about 50px). The stats button must stay live in the `missing` state.
+- Once a finished game's card is closed, the header stats button is the way back to it: after a finished game it should reopen the result card (with Share), not a bare stats overlay.
