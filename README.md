@@ -31,7 +31,7 @@ npm run validate
 
 ## Deploy
 
-Live at https://marcbhopalsingh.github.io/rungs/. Every push to `main` runs the tests and the puzzle check, then builds and publishes `dist/` to GitHub Pages (`.github/workflows/deploy.yml`). A failing test or puzzle blocks the deploy.
+Live at https://hopscotch.bhopalsingh.com/. Every push to `main` runs the tests and the puzzle check, then builds and publishes `dist/` to GitHub Pages (`.github/workflows/deploy.yml`). A failing test or puzzle blocks the deploy.
 
 To roll back, `git revert` the bad commit and push.
 
