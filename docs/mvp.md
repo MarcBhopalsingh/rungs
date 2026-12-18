@@ -1,4 +1,4 @@
-# Rungs: MVP spec
+# Hopscotch: MVP spec
 
 This is the single source of truth for the MVP. The designer owns how it looks, the engineer owns how it's built, and this doc owns what it does. Where it makes a call, follow it. Where it says "assumption", flag anything that turns out to be wrong.
 
@@ -16,12 +16,7 @@ This is the single source of truth for the MVP. The designer owns how it looks, 
 
 **Audience:** adults who already play daily web puzzles on their phones. They play in short breaks, mostly on mobile and sometimes on desktop, and share results in group chats. They like wordplay but don't want a long session.
 
-**Name:** pick one before launch (assumption: none of these has been checked for trademark or domain conflicts).
-1. **Rungs** (recommended): the chain reads like a ladder you climb from both ends.
-2. **Hitch**: short, and it means a link or knot.
-3. **Linkage**: says exactly what the game is about.
-
-This doc uses "Rungs" throughout. Swap the name in one config constant.
+**Name:** **Hopscotch** for now (not yet checked for trademark or domain conflicts). Earlier candidates were Rungs, Hitch and Linkage. Swap the name in one config constant.
 
 **One session (target 1 to 3 minutes):**
 1. Open the site. Today's chain is already on screen: 7 rungs, with the top and bottom words shown and the 5 middle words hidden. Each hidden word shows only its first letter and its length.
@@ -89,16 +84,16 @@ The Share button uses `navigator.share` when the browser supports it (mobile) an
 
 **Win**
 ```
-Rungs #12 ❤️❤️❤️🤍🤍
+Hopscotch #12 ❤️❤️❤️🤍🤍
 🟩🟨🟨🟩🟩
-https://rungs.example
+https://hopscotch.example
 ```
 
 **Loss**
 ```
-Rungs #12 💔
+Hopscotch #12 💔
 🟩🟨🟥🟥🟥
-https://rungs.example
+https://hopscotch.example
 ```
 
 - **Line 1:** the name, `#` plus the puzzle number, and a space. On a win, the lives left as ❤️ followed by the lives lost as 🤍, 5 symbols in all. On a loss, a single 💔.
@@ -263,7 +258,7 @@ Design mobile-first for a 375 px wide viewport. The game must fit on one screen 
 
 ### Overlays and states
 - **How to play:** opens automatically on the very first visit, then only from the help button. Three short rules and one tiny example chain. One button closes it.
-- **End and result card:** win or loss headline, mistakes or lives left, the square row from the share text, a **Share** button, stats (played, win %, current streak, max streak, mistake distribution) and a countdown to the next puzzle ("Next Rungs in 4:12:09").
+- **End and result card:** win or loss headline, mistakes or lives left, the square row from the share text, a **Share** button, stats (played, win %, current streak, max streak, mistake distribution) and a countdown to the next puzzle ("Next Hopscotch in 4:12:09").
 - **Stats overlay:** the same stats block, available any time from the header. Before any game has been played, show zeros with a "Play today's chain to start your streak" message.
 - **Loading:** a skeleton chain, with no layout shift when the puzzle arrives.
 - **No puzzle today:** a friendly message ("Today's chain is still being forged, check back soon") and the stats button still works.
@@ -281,4 +276,4 @@ Design mobile-first for a 375 px wide viewport. The game must fit on one screen 
 - It's a static web app on static hosting, with no backend.
 - Content is in English, with compounds judged by US usage.
 - Launch is in early January 2027, with at least 30 puzzles written before launch.
-- The name and domain still need checking. "rungs.example" is a placeholder.
+- The name and domain still need checking. "hopscotch.example" is a placeholder.

@@ -18,21 +18,21 @@ function solve(state: GameState, index: number) {
 
 test('shares a perfect win with five hearts and all green', () => {
   const won = [1, 2, 3, 4, 5].reduce(solve, newGame(puzzle))
-  assert.equal(shareText(won, 12), `Rungs #12 ❤️❤️❤️❤️❤️\n🟩🟩🟩🟩🟩\n${SITE_URL}`)
+  assert.equal(shareText(won, 12), `Hopscotch #12 ❤️❤️❤️❤️❤️\n🟩🟩🟩🟩🟩\n${SITE_URL}`)
 })
 
 test('shares a win with mistakes as yellow for costly words and red for given ones', () => {
   const wrongOnFlower = guess(newGame(puzzle), 1, 'AAAAA')
   const potGiven = reveal(reveal(solve(wrongOnFlower, 1)))
   const won = [3, 4, 5].reduce(solve, potGiven)
-  assert.equal(shareText(won, 12), `Rungs #12 ❤️❤️🤍🤍🤍\n🟨🟥🟩🟩🟩\n${SITE_URL}`)
+  assert.equal(shareText(won, 12), `Hopscotch #12 ❤️❤️🤍🤍🤍\n🟨🟥🟩🟩🟩\n${SITE_URL}`)
 })
 
 test('shares a loss with a broken heart and red for every word not solved', () => {
   const twoSolved = solve(reveal(focusRung(solve(newGame(puzzle), 1), 2)), 2)
   const lineGiven = reveal(reveal(reveal(focusRung(twoSolved, 5))))
   const lost = reveal(lineGiven)
-  assert.equal(shareText(lost, 12), `Rungs #12 💔\n🟩🟨🟥🟥🟥\n${SITE_URL}`)
+  assert.equal(shareText(lost, 12), `Hopscotch #12 💔\n🟩🟨🟥🟥🟥\n${SITE_URL}`)
 })
 
 test('describes the squares by count in the order perfect, costly, missed and skips empty groups', () => {

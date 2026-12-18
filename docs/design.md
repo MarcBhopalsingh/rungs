@@ -1,6 +1,6 @@
-# Rungs: design
+# Hopscotch: design
 
-Owned by the designer. How Rungs looks, so later features stay consistent. All values live as custom properties at the top of [src/style.css](../src/style.css).
+Owned by the designer. How Hopscotch looks, so later features stay consistent. All values live as custom properties at the top of [src/style.css](../src/style.css).
 
 ## Direction
 
@@ -56,7 +56,7 @@ Every playable rung looks pressable at rest, so a player stuck at one end can se
 
 ## Header
 
-`.header` is a `1fr auto 1fr` grid: help (`?`) at `justify-self: start`, `RUNGS` centred, stats at `end`. The puzzle number (`.number`, e.g. `#2`) hangs off the title's right edge (absolutely positioned, 18px, `--muted`), so the title never nudges sideways when the number arrives; the side columns leave room for it up to `#365`.
+`.header` is a `1fr auto 1fr` grid: help (`?`) at `justify-self: start`, `HOPSCOTCH` centred, stats at `end`. The puzzle number (`.number`, e.g. `#2`) hangs off the title's right edge (absolutely positioned, 0.64em of the title, `--muted`), so the title never nudges sideways when the number arrives; the title is `clamp(20px, 6vw, 28px)` so the side columns leave room for it up to `#365` down to a 320px screen.
 
 - `.header-button`: 36px round paper buttons with a 2px ink border and the lift, the same object as the panels' × (one rule styles both). 6px below them so the lift clears the header rule.
 - Help is a 20px/900 `?`. Stats is a three-bar chart drawn in CSS (`--bars`, an SVG mask filled with `--ink`, 18px).

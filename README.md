@@ -1,4 +1,4 @@
-# Rungs
+# Hopscotch
 
 A daily word-chain puzzle. See [docs/mvp.md](docs/mvp.md) for the spec and [docs/features.md](docs/features.md) for the build plan.
 
