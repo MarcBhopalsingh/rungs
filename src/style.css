@@ -613,6 +613,10 @@ button:enabled:active {
   text-align: center;
 }
 
+.panel [tabindex="-1"]:focus {
+  outline: none;
+}
+
 .panel[open] {
   display: flex;
   flex-direction: column;
